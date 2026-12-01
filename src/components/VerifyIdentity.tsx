@@ -266,7 +266,7 @@ function ManualConfirm({
         </span>
       </div>
       {representative && (
-        <Field label="Representative's full name" hint="As written on the representative's own ID and the authorization letter.">
+        <Field label="Representative's full name">
           <input className="input" placeholder="Ana Dela Cruz" value={repName} onChange={(e) => setRepName(e.target.value)} />
         </Field>
       )}

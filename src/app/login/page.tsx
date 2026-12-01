@@ -111,12 +111,8 @@ export default function LoginPage() {
             <label htmlFor="username" className="label">
               Username
             </label>
-            <span id="username-hint" className="hint">
-              The username your Administrator gave you.
-            </span>
             <input
               id="username"
-              aria-describedby="username-hint"
               autoComplete="username"
               placeholder="Enter your username"
               className={`input tracking-[1px] ${errors.username ? "input-error" : ""}`}
@@ -129,12 +125,8 @@ export default function LoginPage() {
             <label htmlFor="password" className="label">
               Password
             </label>
-            <span id="password-hint" className="hint">
-              Letter case matters. 5 wrong tries in a row lock the account.
-            </span>
             <input
               id="password"
-              aria-describedby="password-hint"
               type="password"
               autoComplete="current-password"
               placeholder="Enter your password"
@@ -144,12 +136,9 @@ export default function LoginPage() {
             {errors.password && <p className="error-text">{errors.password.message}</p>}
           </div>
 
-          <div role="group" aria-labelledby="role-label" aria-describedby="role-hint">
+          <div role="group" aria-labelledby="role-label">
             <span id="role-label" className="label">
               Role
-            </span>
-            <span id="role-hint" className="hint">
-              The role of your account: Staff or Administrator.
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               {(["STAFF", "ADMIN"] as const).map((r) => (

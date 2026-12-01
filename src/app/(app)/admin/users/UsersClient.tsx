@@ -234,19 +234,19 @@ function CreateUser({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
           </p>
         )}
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Full name *" hint="Shown in the header and in the change log." error={errors.fullName?.message}>
+          <Field label="Full name *" error={errors.fullName?.message}>
             <input className={cls(errors.fullName)} {...register("fullName")} />
           </Field>
-          <Field label="Username *" hint="At least 3 characters. Used to sign in and cannot be changed later." error={errors.username?.message}>
+          <Field label="Username *" error={errors.username?.message}>
             <input className={cls(errors.username)} placeholder="staff3" {...register("username")} />
           </Field>
-          <Field label="Role *" hint="Staff serve beneficiaries. Administrators also manage records, accounts and reports.">
+          <Field label="Role *">
             <select className="input" {...register("role")}>
               <option value="STAFF">Staff</option>
               <option value="ADMIN">Administrator</option>
             </select>
           </Field>
-          <Field label="Password *" hint="At least 8 characters. Give it to the person privately." error={errors.password?.message}>
+          <Field label="Password *" error={errors.password?.message}>
             <input type="password" className={cls(errors.password)} {...register("password")} />
           </Field>
         </div>
@@ -289,19 +289,19 @@ function EditUser({
         <h2 className="card-title">Account information</h2>
         {isSelf && <p className="alert alert-info">You are editing your own account. You cannot remove your own Admin role or deactivate it.</p>}
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Full name *" hint="Shown in the header and in the change log." error={errors.fullName?.[0]}>
+          <Field label="Full name *" error={errors.fullName?.[0]}>
             <input className={`input ${errors.fullName ? "input-error" : ""}`} value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </Field>
-          <Field label="Username" hint="Cannot be changed.">
+          <Field label="Username">
             <input className="input" readOnly value={u.username} />
           </Field>
-          <Field label="Role *" hint="Staff serve beneficiaries. Administrators also manage records, accounts and reports.">
+          <Field label="Role *">
             <select className="input" value={role} onChange={(e) => setRole(e.target.value as Row["role"])}>
               <option value="STAFF">Staff</option>
               <option value="ADMIN">Administrator</option>
             </select>
           </Field>
-          <Field label="New password (optional)" hint="Leave blank to keep the current password. At least 8 characters." error={errors.password?.[0]}>
+          <Field label="New password (optional)" error={errors.password?.[0]}>
             <input type="password" className={`input ${errors.password ? "input-error" : ""}`} value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
         </div>
