@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireApiUser } from "@/lib/session";
 import { writeAudit } from "@/lib/audit";
-import { embeddingSchema, registerSchema } from "@/lib/validators";
+import { embeddingSchema, overrideReasonSchema, registerSchema } from "@/lib/validators";
 import { matchFace, nextReferenceNo, searchWhere, summary } from "@/lib/beneficiaries";
+import { duplicateFaceDecision, overrideAuditReason } from "@/lib/face";
 
 // Search by name, reference number or OSCA ID. `osca` does an exact OSCA ID lookup.
 export async function GET(req: Request) {
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
 
   // Face data is only stored with consent and a valid embedding; otherwise the record is flagged.
   let embedding: number[] | null = null;
+  let overrideReason: string | null = null;
   if (body.consent === true && body.embedding) {
     const e = embeddingSchema.safeParse(body.embedding);
     if (!e.success) return NextResponse.json({ error: "Invalid face data." }, { status: 400 });
@@ -61,16 +63,26 @@ export async function POST(req: Request) {
 
     const match = await matchFace(embedding);
     if (match.status !== "NO_MATCH") {
+      let reason = "";
+      if (user.role === "ADMIN" && body.overrideReason != null) {
+        const r = overrideReasonSchema.safeParse(body.overrideReason);
+        if (!r.success) return NextResponse.json({ error: r.error.issues[0].message }, { status: 400 });
+        reason = r.data;
+      }
       const existing = await db.beneficiary.findUnique({ where: { id: match.best.id } });
-      return NextResponse.json(
-        {
-          error: "This face is already registered.",
-          code: "DUPLICATE_FACE",
-          score: match.best.score,
-          existing: existing ? summary(existing) : null,
-        },
-        { status: 409 },
-      );
+      if (duplicateFaceDecision(match.status, user.role, reason) === "BLOCK") {
+        return NextResponse.json(
+          {
+            error: "This face is already registered.",
+            code: "DUPLICATE_FACE",
+            score: match.best.score,
+            existing: existing ? summary(existing) : null,
+            canOverride: user.role === "ADMIN",
+          },
+          { status: 409 },
+        );
+      }
+      overrideReason = overrideAuditReason(existing?.referenceNo ?? match.best.id, match.best.score, reason);
     }
   }
 
@@ -121,6 +133,7 @@ export async function POST(req: Request) {
       embedding ? "Registered with face data" : "Registered without face data (manual verification)",
       tx,
     );
+    if (overrideReason) await writeAudit(user.id, "OVERRIDE_DUPLICATE_FACE", "Beneficiary", b.id, overrideReason, tx);
     return b;
   });
 

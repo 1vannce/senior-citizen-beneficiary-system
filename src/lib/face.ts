@@ -47,3 +47,21 @@ export function findMatch(
   if (others.length > 0) return { status: "AMBIGUOUS", best, others };
   return { status: "MATCH", best };
 }
+
+export type DuplicateFaceDecision = "SAVE" | "BLOCK" | "OVERRIDE";
+
+// A face that matches another record blocks saving. Two different people can score above the threshold,
+// so an Administrator may confirm a different person with a reason. Staff are always blocked.
+export function duplicateFaceDecision(
+  status: MatchResult["status"],
+  role: string,
+  overrideReason?: string | null,
+): DuplicateFaceDecision {
+  if (status === "NO_MATCH") return "SAVE";
+  return role === "ADMIN" && !!overrideReason?.trim() ? "OVERRIDE" : "BLOCK";
+}
+
+// The change-log reason for an override: which record matched, how closely, and why it is a different person.
+export function overrideAuditReason(matchedReferenceNo: string, score: number, reason: string) {
+  return `Different person from ${matchedReferenceNo} (face score ${score.toFixed(3)}): ${reason.trim()}`;
+}

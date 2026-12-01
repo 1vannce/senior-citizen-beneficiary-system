@@ -85,3 +85,6 @@ export const userEditSchema = z.object({
 });
 
 export const embeddingSchema = z.array(z.number()).min(64).max(4096);
+
+// Why an Administrator saved a face that matched another record (a different person)
+export const overrideReasonSchema = required("Reason").max(500, "Keep the reason under 500 characters");
