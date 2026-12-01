@@ -166,7 +166,7 @@ export default function RegisterFlow() {
                       Two different people can look alike to the camera. If you have checked the OSCA ID and this is a different
                       person, give the reason and register anyway. The reason is saved in the change log.
                     </p>
-                    <Field label="Why is this a different person? *">
+                    <Field label="Why is this a different person? *" hint="Say what you checked and what is different. Up to 500 characters.">
                       <textarea
                         className="input min-h-20"
                         maxLength={500}
