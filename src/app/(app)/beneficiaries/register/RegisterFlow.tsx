@@ -31,6 +31,9 @@ export default function RegisterFlow() {
   const [saving, setSaving] = useState(false);
   const [existing, setExisting] = useState<BeneficiarySummary | null>(null);
   const [blockedMsg, setBlockedMsg] = useState("");
+  // Set when the face matched another record: the score, and whether this user (an Administrator) may override
+  const [faceBlock, setFaceBlock] = useState<{ score: number; canOverride: boolean } | null>(null);
+  const [overrideReason, setOverrideReason] = useState("");
   const [result, setResult] = useState<Done | null>(null);
 
   const {
@@ -60,7 +63,7 @@ export default function RegisterFlow() {
     setStep(step + 1);
   }
 
-  async function save() {
+  async function save(override?: string) {
     const v = getValues();
     setSaving(true);
     setNotice("");
@@ -71,6 +74,7 @@ export default function RegisterFlow() {
         data: { ...v, address: [v.address, v.city, v.province].filter(Boolean).join(", ") },
         consent: consent === true,
         embedding: consent ? embedding : undefined,
+        overrideReason: override,
       }),
     });
     const body = await res.json();
@@ -79,9 +83,11 @@ export default function RegisterFlow() {
     if (res.status === 201) {
       setResult({ referenceNo: body.beneficiary.referenceNo, hasFace: body.hasFace, beneficiary: body.beneficiary });
     } else if (res.status === 409) {
+      const face = body.code === "DUPLICATE_FACE";
       setExisting(body.existing);
+      setFaceBlock(face ? { score: body.score, canOverride: !!body.canOverride } : null);
       setBlockedMsg(
-        body.code === "DUPLICATE_FACE"
+        face
           ? "Registration blocked: this face is already registered."
           : "Registration blocked: this OSCA ID number is already registered.",
       );
@@ -142,6 +148,38 @@ export default function RegisterFlow() {
               <p className="text-ink">
                 {existing.name} · {existing.referenceNo} · OSCA {existing.oscaIdNo} · {existing.barangay} ({existing.status})
               </p>
+            )}
+            {faceBlock && step === 4 && (
+              <>
+                <p className="text-ink">Face match score: {faceBlock.score.toFixed(3)}</p>
+                {faceBlock.canOverride ? (
+                  <div className="space-y-2 border-t border-line pt-3 text-ink">
+                    <p>
+                      Two different people can look alike to the camera. If you have checked the OSCA ID and this is a different
+                      person, give the reason and register anyway. The reason is saved in the change log.
+                    </p>
+                    <Field label="Why is this a different person? *">
+                      <textarea
+                        className="input min-h-20"
+                        maxLength={500}
+                        placeholder="Checked both OSCA IDs: different name, birth date and photo on the ID."
+                        value={overrideReason}
+                        onChange={(e) => setOverrideReason(e.target.value)}
+                      />
+                    </Field>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={saving || !overrideReason.trim()}
+                      onClick={() => save(overrideReason.trim())}
+                    >
+                      Different person, register anyway
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-ink">If this is a different person, ask an Administrator to register this beneficiary.</p>
+                )}
+              </>
             )}
           </div>
         )}
@@ -288,7 +326,15 @@ export default function RegisterFlow() {
                   <p className="font-bold">Facial capture complete</p>
                   <p>A facial reference is ready to be linked to this beneficiary.</p>
                 </div>
-                <button type="button" className="link-action" onClick={() => setEmbedding(null)}>
+                <button
+                  type="button"
+                  className="link-action"
+                  onClick={() => {
+                    setEmbedding(null);
+                    setFaceBlock(null);
+                    setBlockedMsg("");
+                  }}
+                >
                   Recapture
                 </button>
               </div>
@@ -346,7 +392,7 @@ export default function RegisterFlow() {
             </button>
           )}
           {step === 4 && (
-            <button type="button" className="btn btn-primary" disabled={saving} onClick={save}>
+            <button type="button" className="btn btn-primary" disabled={saving} onClick={() => save()}>
               {saving ? "Saving..." : "Save beneficiary"}
             </button>
           )}

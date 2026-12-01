@@ -101,3 +101,60 @@ test("T15 face models fail to load, so manual ID is offered", async ({ page }) =
   });
   await expect(page.getByRole("tab", { name: "Manual ID" })).toHaveAttribute("aria-selected", "true");
 });
+
+test("a face that matches another record blocks Staff; an Administrator may register a different person with a reason", async ({ browser }) => {
+  const staff = await browser.newPage();
+  await loginOk(staff, "staff1", "Staff@123");
+  const face = randomFace();
+  const first = await register(staff.request, "Lookalike", face);
+
+  const again = (page: Page, overrideReason?: string) =>
+    page.request.post("/api/beneficiaries", {
+      data: {
+        data: {
+          firstName: "Second",
+          lastName: "Facetest",
+          birthDate: "1951-02-02",
+          sex: "M",
+          address: "2 Test Street",
+          barangay: "Poblacion",
+          oscaIdNo: `FACE-OVR-${Date.now()}`,
+          birthplace: "Cebu City",
+          civilStatus: "Single",
+          contactNo: "09170000002",
+          city: "Cebu City",
+          province: "Cebu",
+          emergencyName: "Test Contact",
+          emergencyRelationship: "Child",
+          emergencyMobile: "09170000003",
+          idType: "OSCA ID",
+          placeOfIssue: "Cebu City",
+          issueDate: "2020-01-15",
+        },
+        consent: true,
+        embedding: plus(face, face.map(() => Math.random() * 0.1)),
+        overrideReason,
+      },
+    });
+
+  // Staff are blocked and cannot override, even with a reason
+  const blocked = await again(staff, "Different person");
+  expect(blocked.status()).toBe(409);
+  const blockedBody = await blocked.json();
+  expect(blockedBody).toMatchObject({ code: "DUPLICATE_FACE", canOverride: false, existing: { id: first.id } });
+
+  const admin = await browser.newPage();
+  await loginOk(admin, "admin", "Admin@123");
+  // An Administrator without a reason is blocked too, but is told an override is possible
+  const noReason = await again(admin);
+  expect(noReason.status()).toBe(409);
+  expect((await noReason.json()).canOverride).toBe(true);
+
+  // With a reason the record is saved, and the override is in the change log
+  const saved = await again(admin, "Checked both OSCA IDs: different person");
+  expect(saved.status()).toBe(201);
+  const { beneficiary } = await saved.json();
+  await admin.goto(`/beneficiaries/${beneficiary.id}`);
+  await admin.getByRole("tab", { name: "Change log" }).click();
+  await expect(admin.getByText(`Different person from ${first.referenceNo}`)).toBeVisible();
+});

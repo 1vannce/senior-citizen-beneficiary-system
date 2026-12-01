@@ -18,6 +18,7 @@ export const ACTION_LABELS: Record<string, string> = {
   REACTIVATE: "Reactivated beneficiary",
   CAPTURE_FACE: "Captured face data",
   REMOVE_FACE: "Removed face data",
+  OVERRIDE_DUPLICATE_FACE: "Confirmed a different person (face match)",
   RELEASE_ASSISTANCE: "Released assistance",
   CREATE_USER: "Created account",
   UPDATE_USER: "Updated account",
