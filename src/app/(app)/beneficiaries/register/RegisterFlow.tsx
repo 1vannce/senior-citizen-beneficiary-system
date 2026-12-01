@@ -220,7 +220,7 @@ export default function RegisterFlow() {
                 ))}
               </select>
             </Field>
-            <Text label="ID number *" hint={G.oscaIdNo.hint} placeholder={G.oscaIdNo.example} error={errors.oscaIdNo?.message} {...register("oscaIdNo")} />
+            <Text label="OSCA ID number *" hint={G.oscaIdNo.hint} placeholder={G.oscaIdNo.example} error={errors.oscaIdNo?.message} {...register("oscaIdNo")} />
             <Text label="Place of issue *" hint={G.placeOfIssue.hint} placeholder={G.placeOfIssue.example} error={errors.placeOfIssue?.message} {...register("placeOfIssue")} />
             <Text label="Issue date *" hint={G.issueDate.hint} type="date" error={errors.issueDate?.message} {...register("issueDate")} />
             <Text label="Expiry date" hint={G.expiryDate.hint} type="date" error={errors.expiryDate?.message} {...register("expiryDate")} />

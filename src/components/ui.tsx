@@ -158,13 +158,16 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
       </label>
     );
   }
-  const control = isValidElement<{ "aria-describedby"?: string }>(children)
-    ? cloneElement(children, { "aria-describedby": hintId })
+  // Link the hint to a single control, keeping any description it already has. The hint is left out of the
+  // label's name only when it is linked; otherwise it stays part of the label so it is still read.
+  const linked = isValidElement<{ "aria-describedby"?: string }>(children);
+  const control = linked
+    ? cloneElement(children, { "aria-describedby": [children.props["aria-describedby"], hintId].filter(Boolean).join(" ") })
     : children;
   return (
     <label className={`block ${className ?? ""}`}>
       <span className="label">{label}</span>
-      <span id={hintId} className="hint" aria-hidden>
+      <span id={hintId} className="hint" aria-hidden={linked || undefined}>
         {hint}
       </span>
       {control}

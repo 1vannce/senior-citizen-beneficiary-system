@@ -149,7 +149,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
             <p className="text-xs text-muted">* Required fields</p>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
-            <Field label="Beneficiary ID" hint="Given by the system. It cannot be changed.">
+            <Field label="Reference number" hint="Given by the system. It cannot be changed.">
               <input className="input" readOnly value={referenceNo} />
             </Field>
             <Field label="First name *" hint={G.firstName.hint} error={errors.firstName?.message}>
@@ -312,7 +312,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
         {tab === "profile" ? (
           <dl className="grid gap-5 md:grid-cols-2">
             <Info label="Full name" value={name} />
-            <Info label="Beneficiary ID" value={referenceNo} />
+            <Info label="Reference number" value={referenceNo} />
             <Info label="Barangay" value={initial.barangay} />
             <Info label="Address" value={initial.address} />
             <Info label="Contact number" value={initial.contactNo || "None"} />
