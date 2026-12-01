@@ -36,6 +36,13 @@ export default function RegisterFlow() {
   const [overrideReason, setOverrideReason] = useState("");
   const [result, setResult] = useState<Done | null>(null);
 
+  // A new face (or no face) makes an earlier face-match block out of date
+  function clearFaceBlock() {
+    setFaceBlock(null);
+    setBlockedMsg("");
+    setOverrideReason("");
+  }
+
   const {
     register,
     trigger,
@@ -301,6 +308,7 @@ export default function RegisterFlow() {
                   onChange={() => {
                     setConsent(false);
                     setEmbedding(null);
+                    clearFaceBlock();
                   }}
                 >
                   No, continue with manual verification
@@ -331,8 +339,7 @@ export default function RegisterFlow() {
                   className="link-action"
                   onClick={() => {
                     setEmbedding(null);
-                    setFaceBlock(null);
-                    setBlockedMsg("");
+                    clearFaceBlock();
                   }}
                 >
                   Recapture

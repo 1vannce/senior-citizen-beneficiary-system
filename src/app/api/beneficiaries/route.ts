@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     const match = await matchFace(embedding);
     if (match.status !== "NO_MATCH") {
       let reason = "";
-      if (body.overrideReason != null) {
+      if (user.role === "ADMIN" && body.overrideReason != null) {
         const r = overrideReasonSchema.safeParse(body.overrideReason);
         if (!r.success) return NextResponse.json({ error: r.error.issues[0].message }, { status: 400 });
         reason = r.data;
