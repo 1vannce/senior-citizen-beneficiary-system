@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, useId } from "react";
 import { Check, X, type LucideIcon } from "lucide-react";
 import { initials } from "@/lib/format";
 
@@ -142,11 +143,34 @@ export function Modal({
   );
 }
 
-export function Field({ label, error, children, className }: { label: string; error?: string; children: React.ReactNode; className?: string }) {
+type FieldProps = { label: string; hint?: string; error?: string; children: React.ReactNode; className?: string };
+
+// A labelled control. `hint` adds a help line between the label and the control, linked to it with
+// aria-describedby so screen readers read it after the label.
+export function Field({ label, hint, error, children, className }: FieldProps) {
+  const hintId = useId();
+  if (!hint) {
+    return (
+      <label className={`block ${className ?? ""}`}>
+        <span className="label">{label}</span>
+        {children}
+        {error && <span className="error-text">{error}</span>}
+      </label>
+    );
+  }
+  // Link the hint to a single control, keeping any description it already has. The hint is left out of the
+  // label's name only when it is linked; otherwise it stays part of the label so it is still read.
+  const linked = isValidElement<{ "aria-describedby"?: string }>(children);
+  const control = linked
+    ? cloneElement(children, { "aria-describedby": [children.props["aria-describedby"], hintId].filter(Boolean).join(" ") })
+    : children;
   return (
     <label className={`block ${className ?? ""}`}>
       <span className="label">{label}</span>
-      {children}
+      <span id={hintId} className="hint" aria-hidden={linked || undefined}>
+        {hint}
+      </span>
+      {control}
       {error && <span className="error-text">{error}</span>}
     </label>
   );

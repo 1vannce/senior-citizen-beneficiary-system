@@ -86,7 +86,7 @@ export default function LoginPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-base text-[#93a8d0] 2xl:mt-16">Senior Citizen Benefits &amp; Verification System</p>
+        <p className="mt-8 text-base text-[#93a8d0] 2xl:mt-16">Senior Citizen Beneficiary Verification System</p>
       </section>
 
       <section className="flex items-center justify-center bg-[#e8eef8] p-6">
@@ -111,10 +111,14 @@ export default function LoginPage() {
             <label htmlFor="username" className="label">
               Username
             </label>
+            <span id="username-hint" className="hint">
+              The username your Administrator gave you.
+            </span>
             <input
               id="username"
+              aria-describedby="username-hint"
               autoComplete="username"
-              placeholder="Enter Username"
+              placeholder="Enter your username"
               className={`input tracking-[1px] ${errors.username ? "input-error" : ""}`}
               {...register("username")}
             />
@@ -125,20 +129,27 @@ export default function LoginPage() {
             <label htmlFor="password" className="label">
               Password
             </label>
+            <span id="password-hint" className="hint">
+              Letter case matters. 5 wrong tries in a row lock the account.
+            </span>
             <input
               id="password"
+              aria-describedby="password-hint"
               type="password"
               autoComplete="current-password"
-              placeholder="Enter Password"
+              placeholder="Enter your password"
               className={`input tracking-[1px] ${errors.password ? "input-error" : ""}`}
               {...register("password")}
             />
             {errors.password && <p className="error-text">{errors.password.message}</p>}
           </div>
 
-          <div role="group" aria-labelledby="role-label">
+          <div role="group" aria-labelledby="role-label" aria-describedby="role-hint">
             <span id="role-label" className="label">
               Role
+            </span>
+            <span id="role-hint" className="hint">
+              The role of your account: Staff or Administrator.
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               {(["STAFF", "ADMIN"] as const).map((r) => (

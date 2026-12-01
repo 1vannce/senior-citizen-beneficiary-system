@@ -134,7 +134,7 @@ export default function AssistanceFlow({ programs, staffName }: { programs: Prog
               </span>
             </span>
           </div>
-          <Field label="Assistance program *">
+          <Field label="Assistance program *" hint="The eligibility check runs as soon as you pick a program.">
             <select className="input" value={programId} onChange={(e) => pickProgram(e.target.value)}>
               <option value="">Select a program...</option>
               {programs.map((p) => (
@@ -168,19 +168,19 @@ export default function AssistanceFlow({ programs, staffName }: { programs: Prog
             <p className="card-sub mt-1">Record exactly what was released and the supporting document.</p>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Amount released (PHP) *">
-              <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount or items" />
+            <Field label="Amount released (PHP) *" hint="The amount in pesos, or the items given.">
+              <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1000 or 5 kg rice" />
             </Field>
-            <Field label="Document / voucher number *">
-              <input className="input" value={voucher} onChange={(e) => setVoucher(e.target.value)} />
+            <Field label="Document / voucher number *" hint="The number on the signed voucher or receipt.">
+              <input className="input" value={voucher} onChange={(e) => setVoucher(e.target.value)} placeholder="V-2026-0142" />
             </Field>
-            <Field label="Release date">
+            <Field label="Release date" hint="Today. Filled in by the system.">
               <input className="input" readOnly value={releaseDate} />
             </Field>
-            <Field label="Releasing staff">
+            <Field label="Releasing staff" hint="The signed-in account. Filled in by the system.">
               <input className="input" readOnly value={staffName} />
             </Field>
-            <Field label="Notes" className="md:col-span-2">
+            <Field label="Notes" hint="Optional. Anything the next staff should know about this release." className="md:col-span-2">
               <textarea className="input" rows={4} value={remarks} onChange={(e) => setRemarks(e.target.value)} />
             </Field>
           </div>
