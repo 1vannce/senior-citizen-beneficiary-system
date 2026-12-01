@@ -45,6 +45,8 @@ next-env.d.ts
 # databases hold real records and face data: never commit one, wherever it is saved
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 
 # test output
 /test-results/
