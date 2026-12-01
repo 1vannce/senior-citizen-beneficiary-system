@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, IdCard, UserCheck } from "lucide-react";
 import type { BeneficiarySummary, Verified } from "@/lib/types";
 import FaceCamera from "@/components/face/FaceCamera";
-import { PersonCard } from "@/components/ui";
+import { Field, PersonCard } from "@/components/ui";
 
 type Mode = "face" | "manual" | "representative";
 
@@ -266,10 +266,9 @@ function ManualConfirm({
         </span>
       </div>
       {representative && (
-        <label className="block">
-          <span className="label">Representative&apos;s full name</span>
-          <input className="input" value={repName} onChange={(e) => setRepName(e.target.value)} />
-        </label>
+        <Field label="Representative's full name" hint="As written on the representative's own ID and the authorization letter.">
+          <input className="input" placeholder="Ana Dela Cruz" value={repName} onChange={(e) => setRepName(e.target.value)} />
+        </Field>
       )}
       <label className="flex items-center gap-3 font-semibold text-ink">
         <input type="checkbox" className="size-5" checked={idChecked} onChange={(e) => setIdChecked(e.target.checked)} />

@@ -8,6 +8,7 @@ import { ArrowRight, CircleCheck, Fingerprint, Lightbulb, ShieldCheck, UserCheck
 import { registerSchema, type RegisterInput } from "@/lib/validators";
 import { BARANGAYS, CIVIL_STATUSES, ID_TYPES } from "@/lib/constants";
 import type { BeneficiarySummary } from "@/lib/types";
+import { BENEFICIARY_FIELDS as G } from "@/lib/fieldHints";
 import FaceCamera from "@/components/face/FaceCamera";
 import { CompletePanel, Field, PageHeader, PersonCard, Stepper } from "@/components/ui";
 
@@ -149,13 +150,13 @@ export default function RegisterFlow() {
         <div className={step === 0 ? "space-y-6" : "hidden"}>
           <Heading title="Personal Details" text="Enter the applicant’s legal and personal information." />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <Text label="First name *" placeholder="Enter First Name" error={errors.firstName?.message} {...register("firstName")} />
-            <Text label="Middle name" placeholder="Enter Middle Name" error={errors.middleName?.message} {...register("middleName")} />
-            <Text label="Last name *" placeholder="Enter Last Name" error={errors.lastName?.message} {...register("lastName")} />
-            <Text label="Suffix" placeholder="Jr., Sr." {...register("suffix")} />
-            <Text label="Birth date *" type="date" error={errors.birthDate?.message} {...register("birthDate")} />
-            <Text label="Birthplace *" placeholder="Enter Birthplace" error={errors.birthplace?.message} {...register("birthplace")} />
-            <Field label="Sex *" error={errors.sex?.message}>
+            <Text label="First name *" hint={G.firstName.hint} placeholder={G.firstName.example} error={errors.firstName?.message} {...register("firstName")} />
+            <Text label="Middle name" hint={G.middleName.hint} placeholder={G.middleName.example} error={errors.middleName?.message} {...register("middleName")} />
+            <Text label="Last name *" hint={G.lastName.hint} placeholder={G.lastName.example} error={errors.lastName?.message} {...register("lastName")} />
+            <Text label="Suffix" hint={G.suffix.hint} placeholder={G.suffix.example} {...register("suffix")} />
+            <Text label="Birth date *" hint={G.birthDate.hint} type="date" error={errors.birthDate?.message} {...register("birthDate")} />
+            <Text label="Birthplace *" hint={G.birthplace.hint} placeholder={G.birthplace.example} error={errors.birthplace?.message} {...register("birthplace")} />
+            <Field label="Sex *" hint={G.sex.hint} error={errors.sex?.message}>
               <select className={cls(errors.sex)} defaultValue="" {...register("sex")}>
                 <option value="" disabled>
                   Select Sex
@@ -164,7 +165,7 @@ export default function RegisterFlow() {
                 <option value="M">Male</option>
               </select>
             </Field>
-            <Field label="Civil status *" error={errors.civilStatus?.message}>
+            <Field label="Civil status *" hint={G.civilStatus.hint} error={errors.civilStatus?.message}>
               <select className={cls(errors.civilStatus)} defaultValue="" {...register("civilStatus")}>
                 <option value="" disabled>
                   Select Civil Status
@@ -180,10 +181,10 @@ export default function RegisterFlow() {
         <div className={step === 1 ? "space-y-6" : "hidden"}>
           <Heading title="Contact and Address" text="Record where and how the beneficiary or a trusted contact can be reached." />
           <div className="grid gap-5 md:grid-cols-3">
-            <Text label="Mobile number *" placeholder="Enter Mobile Number" error={errors.contactNo?.message} {...register("contactNo")} />
-            <Text label="Email address" placeholder="Enter Email Address" error={errors.email?.message} {...register("email")} />
-            <Text label="House / street *" placeholder="Enter House / Street" error={errors.address?.message} {...register("address")} />
-            <Field label="Barangay *" error={errors.barangay?.message}>
+            <Text label="Mobile number *" hint={G.contactNo.hint} placeholder={G.contactNo.example} error={errors.contactNo?.message} {...register("contactNo")} />
+            <Text label="Email address" hint={G.email.hint} placeholder={G.email.example} error={errors.email?.message} {...register("email")} />
+            <Text label="House / street *" hint={G.address.hint} placeholder={G.address.example} error={errors.address?.message} {...register("address")} />
+            <Field label="Barangay *" hint={G.barangay.hint} error={errors.barangay?.message}>
               <select className={cls(errors.barangay)} defaultValue="" {...register("barangay")}>
                 <option value="" disabled>
                   Select Barangay
@@ -193,15 +194,15 @@ export default function RegisterFlow() {
                 ))}
               </select>
             </Field>
-            <Text label="City / municipality *" placeholder="Enter City / Municipality" error={errors.city?.message} {...register("city")} />
-            <Text label="Province *" placeholder="Enter Province" error={errors.province?.message} {...register("province")} />
+            <Text label="City / municipality *" hint={G.city.hint} placeholder={G.city.example} error={errors.city?.message} {...register("city")} />
+            <Text label="Province *" hint={G.province.hint} placeholder={G.province.example} error={errors.province?.message} {...register("province")} />
           </div>
           <div className="border-t border-line pt-5">
             <h3 className="mb-4 font-inter text-xl text-ink">Emergency contact</h3>
             <div className="grid gap-5 md:grid-cols-3">
-              <Text label="Contact name *" placeholder="Enter Contact Name" error={errors.emergencyName?.message} {...register("emergencyName")} />
-              <Text label="Relationship *" placeholder="Enter Relationship" error={errors.emergencyRelationship?.message} {...register("emergencyRelationship")} />
-              <Text label="Mobile number *" placeholder="Enter Mobile Number" error={errors.emergencyMobile?.message} {...register("emergencyMobile")} />
+              <Text label="Contact name *" hint={G.emergencyName.hint} placeholder={G.emergencyName.example} error={errors.emergencyName?.message} {...register("emergencyName")} />
+              <Text label="Relationship *" hint={G.emergencyRelationship.hint} placeholder={G.emergencyRelationship.example} error={errors.emergencyRelationship?.message} {...register("emergencyRelationship")} />
+              <Text label="Mobile number *" hint={G.emergencyMobile.hint} placeholder={G.emergencyMobile.example} error={errors.emergencyMobile?.message} {...register("emergencyMobile")} />
             </div>
           </div>
         </div>
@@ -209,7 +210,7 @@ export default function RegisterFlow() {
         <div className={step === 2 ? "space-y-6" : "hidden"}>
           <Heading title="Identification" text="Registration requires a valid Senior Citizen or OSCA identification document." />
           <div className="grid gap-5 md:grid-cols-3">
-            <Field label="ID type *" error={errors.idType?.message}>
+            <Field label="ID type *" hint={G.idType.hint} error={errors.idType?.message}>
               <select className={cls(errors.idType)} defaultValue="" {...register("idType")}>
                 <option value="" disabled>
                   Select ID Type
@@ -219,13 +220,10 @@ export default function RegisterFlow() {
                 ))}
               </select>
             </Field>
-            <Text label="ID number *" placeholder="Enter ID Number" error={errors.oscaIdNo?.message} {...register("oscaIdNo")} />
-            <Text label="Place of issue *" placeholder="Enter Place of Issue" error={errors.placeOfIssue?.message} {...register("placeOfIssue")} />
-            <Text label="Issue date *" type="date" error={errors.issueDate?.message} {...register("issueDate")} />
-            <div>
-              <Text label="Expiry date" type="date" error={errors.expiryDate?.message} {...register("expiryDate")} />
-              <p className="mt-1 text-sm text-muted">Leave blank if the ID has no expiry.</p>
-            </div>
+            <Text label="ID number *" hint={G.oscaIdNo.hint} placeholder={G.oscaIdNo.example} error={errors.oscaIdNo?.message} {...register("oscaIdNo")} />
+            <Text label="Place of issue *" hint={G.placeOfIssue.hint} placeholder={G.placeOfIssue.example} error={errors.placeOfIssue?.message} {...register("placeOfIssue")} />
+            <Text label="Issue date *" hint={G.issueDate.hint} type="date" error={errors.issueDate?.message} {...register("issueDate")} />
+            <Text label="Expiry date" hint={G.expiryDate.hint} type="date" error={errors.expiryDate?.message} {...register("expiryDate")} />
           </div>
           <div className="alert alert-info">
             <p className="font-bold">Duplicate protection</p>
@@ -369,9 +367,9 @@ function Heading({ title, text }: { title: string; text: string }) {
   );
 }
 
-function Text({ label, error, ...input }: { label: string; error?: string } & React.ComponentProps<"input">) {
+function Text({ label, hint, error, ...input }: { label: string; hint?: string; error?: string } & React.ComponentProps<"input">) {
   return (
-    <Field label={label} error={error}>
+    <Field label={label} hint={hint} error={error}>
       <input className={cls(error)} {...input} />
     </Field>
   );

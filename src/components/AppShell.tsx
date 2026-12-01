@@ -68,7 +68,7 @@ export default function AppShell({ role, fullName, today, children }: Props) {
               <LayoutDashboard className="size-5 text-[#0a2457]" aria-hidden />
             </span>
             <span>
-              <span className="block text-xl leading-[1.625rem] font-bold">SCVS / OSCA</span>
+              <span className="block text-xl leading-[1.625rem] font-bold">SCBVS / OSCA</span>
               <span className="block text-xs text-[#b7c9ea]">Beneficiary Verification</span>
             </span>
           </div>
@@ -153,7 +153,7 @@ export default function AppShell({ role, fullName, today, children }: Props) {
             <div className="flex items-center gap-4">
               <BackButton onClick={() => router.back()} />
               <div>
-                <p className="text-base text-muted">Senior Citizen Benefits &amp; Verification System</p>
+                <p className="text-base text-muted">Senior Citizen Beneficiary Verification System</p>
                 <p className="font-display text-[1.225rem] font-bold text-ink">{title}</p>
               </div>
             </div>

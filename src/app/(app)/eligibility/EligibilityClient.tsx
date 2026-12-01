@@ -37,7 +37,7 @@ export default function EligibilityClient({ people, programs, initialId }: Props
           <h2 className="card-title !text-[1.75rem]">Eligibility request</h2>
           <p className="card-sub mt-1">Select a verified beneficiary and the requested program.</p>
         </div>
-        <Field label="Beneficiary *">
+        <Field label="Beneficiary *" hint="Verify the beneficiary's identity first, then pick them here.">
           <select
             className="input"
             value={personId}
@@ -54,7 +54,7 @@ export default function EligibilityClient({ people, programs, initialId }: Props
             ))}
           </select>
         </Field>
-        <Field label="Assistance program *">
+        <Field label="Assistance program *" hint="The program the beneficiary is asking for.">
           <select
             className="input"
             value={programId}

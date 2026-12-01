@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, useId } from "react";
 import { Check, X, type LucideIcon } from "lucide-react";
 import { initials } from "@/lib/format";
 
@@ -142,11 +143,31 @@ export function Modal({
   );
 }
 
-export function Field({ label, error, children, className }: { label: string; error?: string; children: React.ReactNode; className?: string }) {
+type FieldProps = { label: string; hint?: string; error?: string; children: React.ReactNode; className?: string };
+
+// A labelled control. `hint` adds a help line between the label and the control, linked to it with
+// aria-describedby so screen readers read it after the label.
+export function Field({ label, hint, error, children, className }: FieldProps) {
+  const hintId = useId();
+  if (!hint) {
+    return (
+      <label className={`block ${className ?? ""}`}>
+        <span className="label">{label}</span>
+        {children}
+        {error && <span className="error-text">{error}</span>}
+      </label>
+    );
+  }
+  const control = isValidElement<{ "aria-describedby"?: string }>(children)
+    ? cloneElement(children, { "aria-describedby": hintId })
+    : children;
   return (
     <label className={`block ${className ?? ""}`}>
       <span className="label">{label}</span>
-      {children}
+      <span id={hintId} className="hint" aria-hidden>
+        {hint}
+      </span>
+      {control}
       {error && <span className="error-text">{error}</span>}
     </label>
   );
