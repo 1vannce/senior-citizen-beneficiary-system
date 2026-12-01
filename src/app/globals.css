@@ -176,15 +176,6 @@ body {
     font-weight: var(--label-weight);
     margin-bottom: 0.375rem;
   }
-  /* Help line under a field label (Field's `hint`) */
-  .hint {
-    color: var(--muted);
-    display: block;
-    font-size: 1rem;
-    line-height: 1.4;
-    margin-bottom: 0.5rem;
-    margin-top: -0.125rem;
-  }
   .input {
     background: #fff;
     border: 1px solid var(--input-border);

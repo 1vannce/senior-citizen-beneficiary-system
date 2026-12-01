@@ -128,15 +128,15 @@ export default function ReportsClient({ programs }: { programs: Program[] }) {
           <h2 className="card-title">Filters</h2>
           {kind === "claims" && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date from" hint="Include releases from this day.">
+              <Field label="Date from">
                 <input type="date" className="input !px-2" value={from} onChange={(e) => setFrom(e.target.value)} />
               </Field>
-              <Field label="Date to" hint="Include releases up to this day." error={badRange ? "Date to must not be earlier than Date from." : undefined}>
+              <Field label="Date to" error={badRange ? "Date to must not be earlier than Date from." : undefined}>
                 <input type="date" className={`input !px-2 ${badRange ? "input-error" : ""}`} value={to} onChange={(e) => setTo(e.target.value)} />
               </Field>
             </div>
           )}
-          <Field label="Barangay" hint="Leave on All to include every barangay.">
+          <Field label="Barangay">
             <select className="input" value={barangay} onChange={(e) => setBarangay(e.target.value)}>
               <option value="">All barangays</option>
               {BARANGAYS.map((b) => (
@@ -146,7 +146,7 @@ export default function ReportsClient({ programs }: { programs: Program[] }) {
           </Field>
           {kind === "claims" && (
             <>
-              <Field label="Program" hint="Leave on All to include every program.">
+              <Field label="Program">
                 <select className="input" value={programId} onChange={(e) => setProgramId(e.target.value)}>
                   <option value="">All programs</option>
                   {programs.map((p) => (
@@ -156,7 +156,7 @@ export default function ReportsClient({ programs }: { programs: Program[] }) {
                   ))}
                 </select>
               </Field>
-              <Field label="Beneficiary status" hint="Active, inactive, or both.">
+              <Field label="Beneficiary status">
                 <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
                   <option value="">All statuses</option>
                   <option value="ACTIVE">Active</option>

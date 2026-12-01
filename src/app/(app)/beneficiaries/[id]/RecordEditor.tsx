@@ -7,7 +7,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { beneficiaryEditSchema } from "@/lib/validators";
 import { BARANGAYS, CIVIL_STATUSES, ID_TYPES } from "@/lib/constants";
-import { BENEFICIARY_FIELDS as G } from "@/lib/fieldHints";
 import { Field, Modal, PageHeader, StatusBadge } from "@/components/ui";
 import FaceCamera from "@/components/face/FaceCamera";
 import type { z } from "zod";
@@ -149,34 +148,34 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
             <p className="text-xs text-muted">* Required fields</p>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
-            <Field label="Reference number" hint="Given by the system. It cannot be changed.">
+            <Field label="Reference number">
               <input className="input" readOnly value={referenceNo} />
             </Field>
-            <Field label="First name *" hint={G.firstName.hint} error={errors.firstName?.message}>
+            <Field label="First name *" error={errors.firstName?.message}>
               <input className={f("firstName")} {...register("firstName")} />
             </Field>
-            <Field label="Middle name" hint={G.middleName.hint} error={errors.middleName?.message}>
+            <Field label="Middle name" error={errors.middleName?.message}>
               <input className={f("middleName")} {...register("middleName")} />
             </Field>
-            <Field label="Last name *" hint={G.lastName.hint} error={errors.lastName?.message}>
+            <Field label="Last name *" error={errors.lastName?.message}>
               <input className={f("lastName")} {...register("lastName")} />
             </Field>
-            <Field label="Suffix" hint={G.suffix.hint} error={errors.suffix?.message}>
+            <Field label="Suffix" error={errors.suffix?.message}>
               <input className={f("suffix")} {...register("suffix")} />
             </Field>
-            <Field label="Birth date *" hint={G.birthDate.hint} error={errors.birthDate?.message}>
+            <Field label="Birth date *" error={errors.birthDate?.message}>
               <input type="date" className={f("birthDate")} {...register("birthDate")} />
             </Field>
-            <Field label="Birthplace *" hint={G.birthplace.hint} error={errors.birthplace?.message}>
+            <Field label="Birthplace *" error={errors.birthplace?.message}>
               <input className={f("birthplace")} {...register("birthplace")} />
             </Field>
-            <Field label="Sex *" hint={G.sex.hint} error={errors.sex?.message}>
+            <Field label="Sex *" error={errors.sex?.message}>
               <select className={f("sex")} {...register("sex")}>
                 <option value="F">Female</option>
                 <option value="M">Male</option>
               </select>
             </Field>
-            <Field label="Civil status *" hint={G.civilStatus.hint} error={errors.civilStatus?.message}>
+            <Field label="Civil status *" error={errors.civilStatus?.message}>
               <select className={f("civilStatus")} {...register("civilStatus")}>
                 <option value="" disabled>
                   Select Civil Status
@@ -186,35 +185,35 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
                 ))}
               </select>
             </Field>
-            <Field label="Contact number *" hint={G.contactNo.hint} error={errors.contactNo?.message}>
+            <Field label="Contact number *" error={errors.contactNo?.message}>
               <input className={f("contactNo")} {...register("contactNo")} />
             </Field>
-            <Field label="Email address" hint={G.email.hint} error={errors.email?.message}>
+            <Field label="Email address" error={errors.email?.message}>
               <input className={f("email")} {...register("email")} />
             </Field>
-            <Field label="Barangay *" hint={G.barangay.hint} error={errors.barangay?.message}>
+            <Field label="Barangay *" error={errors.barangay?.message}>
               <select className={f("barangay")} {...register("barangay")}>
                 {BARANGAYS.map((b) => (
                   <option key={b}>{b}</option>
                 ))}
               </select>
             </Field>
-            <Field label="Address *" hint={G.fullAddress.hint} error={errors.address?.message} className="md:col-span-3">
+            <Field label="Address *" error={errors.address?.message} className="md:col-span-3">
               <input className={f("address")} {...register("address")} />
             </Field>
-            <Field label="Emergency contact name *" hint={G.emergencyName.hint} error={errors.emergencyName?.message}>
+            <Field label="Emergency contact name *" error={errors.emergencyName?.message}>
               <input className={f("emergencyName")} {...register("emergencyName")} />
             </Field>
-            <Field label="Relationship *" hint={G.emergencyRelationship.hint} error={errors.emergencyRelationship?.message}>
+            <Field label="Relationship *" error={errors.emergencyRelationship?.message}>
               <input className={f("emergencyRelationship")} {...register("emergencyRelationship")} />
             </Field>
-            <Field label="Emergency contact number *" hint={G.emergencyMobile.hint} error={errors.emergencyMobile?.message}>
+            <Field label="Emergency contact number *" error={errors.emergencyMobile?.message}>
               <input className={f("emergencyMobile")} {...register("emergencyMobile")} />
             </Field>
-            <Field label="OSCA ID number *" hint={G.oscaIdNo.hint} error={errors.oscaIdNo?.message}>
+            <Field label="OSCA ID number *" error={errors.oscaIdNo?.message}>
               <input className={f("oscaIdNo")} {...register("oscaIdNo")} />
             </Field>
-            <Field label="ID type *" hint={G.idType.hint} error={errors.idType?.message}>
+            <Field label="ID type *" error={errors.idType?.message}>
               <select className={f("idType")} {...register("idType")}>
                 <option value="" disabled>
                   Select ID Type
@@ -224,16 +223,16 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
                 ))}
               </select>
             </Field>
-            <Field label="ID place of issue *" hint={G.placeOfIssue.hint} error={errors.placeOfIssue?.message}>
+            <Field label="ID place of issue *" error={errors.placeOfIssue?.message}>
               <input className={f("placeOfIssue")} {...register("placeOfIssue")} />
             </Field>
-            <Field label="ID issue date *" hint={G.issueDate.hint} error={errors.issueDate?.message}>
+            <Field label="ID issue date *" error={errors.issueDate?.message}>
               <input type="date" className={f("issueDate")} {...register("issueDate")} />
             </Field>
-            <Field label="ID expiry date" hint={G.expiryDate.hint} error={errors.expiryDate?.message}>
+            <Field label="ID expiry date" error={errors.expiryDate?.message}>
               <input type="date" className={f("expiryDate")} {...register("expiryDate")} />
             </Field>
-            <Field label="Reason for change *" hint={G.reason.hint} error={errors.reason?.message} className="md:col-span-3">
+            <Field label="Reason for change *" error={errors.reason?.message} className="md:col-span-3">
               <input className={f("reason")} {...register("reason")} />
             </Field>
           </div>
@@ -425,7 +424,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
               {faceError}
             </p>
           )}
-          <Field label="Reason for removal *" hint="For example, the beneficiary withdrew consent. It is saved in the change log.">
+          <Field label="Reason for removal *">
             <input className="input" value={faceReason} onChange={(e) => setFaceReason(e.target.value)} />
           </Field>
           <div className="flex justify-end gap-3 border-t border-line pt-5">
@@ -460,7 +459,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
           )}
           {active ? (
             <>
-              <Field label="Reason for deactivation *" hint="Pick the closest reason. It is saved in the change log.">
+              <Field label="Reason for deactivation *">
                 <select className="input" value={statusReason} onChange={(e) => setStatusReason(e.target.value)}>
                   <option value="">Select a reason</option>
                   {DEACTIVATE_REASONS.map((r) => (
@@ -469,13 +468,13 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
                 </select>
               </Field>
               {needsDetail && (
-                <Field label="Describe the reason *" hint="A short description, saved in the change log.">
+                <Field label="Describe the reason *">
                   <input className="input" value={otherDetail} onChange={(e) => setOtherDetail(e.target.value)} />
                 </Field>
               )}
             </>
           ) : (
-            <Field label="Reason for reactivation *" hint="Why this record is active again. It is saved in the change log.">
+            <Field label="Reason for reactivation *">
               <input className="input" value={statusReason} onChange={(e) => setStatusReason(e.target.value)} />
             </Field>
           )}
