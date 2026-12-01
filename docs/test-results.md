@@ -50,7 +50,7 @@ Notes:
 
 | Check | How | Result | Date | Tester |
 |---|---|---|---|---|
-| T13 a registered member faces the camera and the match is confirmed | Hand (webcam) | Not run yet | | |
+| T13 a registered member faces the camera and the match is confirmed | Hand (webcam, 25 tries, section 12) | Pass | 11/12 to 12/01 | Tagalicud, Amores, Destriza, Gonzaga, Miparanum |
 | T14 an unregistered person gets "no match" and manual ID is offered | Hand (webcam) | Not run yet | | |
 | Match logic: a near-identical face vector matches the right record; an unrelated one gets no match | Auto (API, made-up face vectors) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T15 face models fail to load, so manual ID is offered | Auto (model files blocked in the browser) | Pass after fix | 11/03 | Claude Code (for Tagalicud) |
@@ -243,6 +243,25 @@ Notes:
 - Not done here: T10 and the webcam halves of T09 and T12-T14 still need a person in front of the camera. The dashboard greets "Good evening, OSCA" because it uses the first word of the account name. Search still treats "Ñ" and "ñ" as different letters (module 2). Both are left for section 13.
 - Tests ran against a separate database; the real `dev.db` was not touched.
 
+## 12. Face Accuracy and Threshold
+
+Each member tried 5 times on their own laptop: bright light, dim light, glasses (or another angle), head turned, and backlit. Scores only, no photos. The full table is in the team's "SCBVS Face Accuracy Test" document.
+
+| Check | How | Result | Date | Tester |
+|---|---|---|---|---|
+| All 5 members registered with a real face | Hand (webcam) | Done | 11/04 to 12/01 | Tagalicud, Amores, Destriza, Gonzaga, Miparanum |
+| T13 a registered member faces the camera and the match is confirmed (25 tries) | Hand (webcam) | Pass: 25 of 25 correct, 0 wrong, 0 no match, 0 ambiguous | 11/12 to 12/01 | Tagalicud, Amores, Destriza, Gonzaga, Miparanum |
+| Lowest correct score | From the 25 tries | 0.594 (glasses), then 0.597 (dim light) | 12/01 | Claude Code (for Tagalicud) |
+| Closest pair of two different registered members | Cosine similarity between the 5 saved faces | 0.549; every other pair 0.525 or lower | 12/01 | Claude Code (for Tagalicud) |
+| Threshold chosen | Between 0.549 and 0.594 | 0.58 | 12/01 | Tagalicud |
+| Wrong match between members, with all 5 faces in one database | Hand (webcam) | Not run yet | | |
+
+Notes:
+- Decision (with Tagalicud): `FACE_MATCH_THRESHOLD` goes from 0.55 to 0.58. At 0.55 the closest pair of different members (0.549) was only 0.001 below a match. At 0.58 none of the 25 correct tries would have failed. A lower score falls back to manual ID, which is safer than a wrong match.
+- Finding: the 5 faces were never in one database during the tries. One laptop held only Tagalicud, and the others held the other four, because the shared file was started from `db:seed:test` instead of the first member's file. So T13 is proven, but a wrong match between members was not tested live. The two files were merged on the demo laptop on 12/01. The last row needs one try per member on that database.
+- Finding: registering Gonzaga was once blocked as "this face is already registered" (Amores's record). The duplicate-face check uses the same threshold, and these two are the closest pair.
+- T14 (an unregistered person) and T10 (a printed photo or phone screen) are still to do with the webcam.
+
 ## 13. Documents, Submission and Demo (code and document items)
 
 | Check | How | Result | Date | Tester |
@@ -263,6 +282,6 @@ Notes:
 - Decision (with Tagalicud): new **Capture face data** action on the record page (Admin only, active records without face data). It needs the consent box ticked and runs the same camera and duplicate-face check as registration. It saves the consent date, clears the manual-ID flag and logs "Captured face data". The panel opens inside the Facial data card instead of a dialog, so at 1280 x 720 the Capture button is reached by scrolling the page.
 - Decision (with Tagalicud): the narrative, activity diagrams and prototype were already combined and submitted (`SCBVS-Final.pdf`). Only the activity diagrams in `SCBVS-Deliverables` were updated, and the screen changes are listed in its README. The files before the update are in `Archive/deliverables-before-final-app-2026-11-03/`. The submission zip, the prototype screens and the Word file were not changed.
 - Finding: the narrative and the old Capture Facial Data diagram say facial data is encrypted. The app stores the template as plain numbers in the local database, so the diagram now says "numeric face template (no photo)". The README advises a Windows password and BitLocker on the demo laptop.
-- `FACE_MATCH_THRESHOLD` is still 0.55. The README says to record the final value after the webcam accuracy test (section 12).
+- `FACE_MATCH_THRESHOLD` was still 0.55 on 11/03. It is now 0.58 (section 12).
 - Not done by Claude Code (need people or the webcam): section 12, the demo video, the rehearsal, the lamp and camera setup, and backing up `prisma/dev.db` before the demo.
 - Tests ran against a separate database; the real `dev.db` was not touched.

@@ -1,4 +1,5 @@
-export const DEFAULT_THRESHOLD = 0.55;
+// Set by the webcam accuracy test (README, Face matching)
+export const DEFAULT_THRESHOLD = 0.58;
 // Two candidates this close to the top score are treated as ambiguous (alternate course 6b)
 export const AMBIGUITY_MARGIN = 0.03;
 

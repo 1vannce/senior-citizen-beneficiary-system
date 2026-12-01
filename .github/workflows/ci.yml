@@ -18,7 +18,7 @@ jobs:
       DATABASE_URL: "file:./ci.db"
       NEXTAUTH_URL: "http://localhost:3000"
       NEXTAUTH_SECRET: "ci-only-secret-not-used-for-real-sessions"
-      FACE_MATCH_THRESHOLD: "0.55"
+      FACE_MATCH_THRESHOLD: "0.58"
 
     steps:
       - uses: actions/checkout@v4

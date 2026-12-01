@@ -102,7 +102,7 @@ src/
 │   ├── db.ts                      # The one Prisma database client
 │   ├── auth.ts                    # next-auth setup: password check, failed-login lockout, session settings
 │   ├── session.ts                 # getCurrentUser(), requirePageUser(), requireApiUser(): who is logged in and their role
-│   ├── face.ts                    # Face matching math: cosine similarity, threshold (0.55), ambiguous-match margin
+│   ├── face.ts                    # Face matching math: cosine similarity, threshold (0.58), ambiguous-match margin
 │   ├── beneficiaries.ts           # Search, face match against all records, name helpers
 │   ├── eligibility.ts             # Eligibility rules: program is active, record is not deactivated, waiting period has passed
 │   ├── claims.ts                  # Runs the eligibility check against the database before a claim is saved
@@ -163,7 +163,7 @@ The activity diagram for each use case is in `docs/ActivityDiagram/`.
 3. In the browser, the models check that the face is live (not a printed photo) and turn it into an embedding, a list of numbers.
 4. The page sends only that embedding to `POST /api/face/match`.
 5. The API route checks the user is logged in (`lib/session.ts`) and validates the input (`lib/validators.ts`).
-6. `lib/beneficiaries.ts` compares the embedding with every saved face using `lib/face.ts`. A score of 0.55 or higher is a match. If two records score almost the same, the result is "ambiguous" and staff must verify by ID instead.
+6. `lib/beneficiaries.ts` compares the embedding with every saved face using `lib/face.ts`. A score of 0.58 or higher is a match. If two records score almost the same, the result is "ambiguous" and staff must verify by ID instead.
 7. The route returns the best match and its score. Staff confirms the identity on screen.
 
 ## Where to find things
