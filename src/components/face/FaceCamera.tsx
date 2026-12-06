@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import type { Human } from "@vladmandic/human";
-import { EYE_OPEN_ABOVE, NO_BLINK, blinkConfirmed, eyeOpenness, nextBlinkState, type BlinkState } from "@/lib/liveness";
+import { NO_BLINK, blinkConfirmed, eyeOpenness, eyesOpen, nextBlinkState, type BlinkState } from "@/lib/liveness";
 
 const MAX_TRIES = 3;
 const LIVENESS_MIN = 0.5;
@@ -128,7 +128,7 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
             else if (ratio > 0.8) next = { ready: false, liveOk, message: "Move back a little." };
             else if (yaw > 0.35) next = { ready: false, liveOk, message: "Face the camera straight on." };
             else if (!blinked) next = { ready: false, liveOk, message: BLINK_PROMPT };
-            else if (openness !== null && openness < EYE_OPEN_ABOVE) next = { ready: false, liveOk, message: "Open your eyes and hold still." };
+            else if (!eyesOpen(blinkRef.current, openness)) next = { ready: false, liveOk, message: "Open your eyes and hold still." };
             else next = { ready: true, liveOk, message: "Face detected. Hold still.", embedding: face.embedding };
           }
           liveRef.current = next;
