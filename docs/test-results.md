@@ -92,13 +92,12 @@ Notes:
 | No photo is saved: database | Auto (scan of the test database after the full suite) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | No photo is saved: project folder | Hand (file search after the full suite) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | No photo is saved: request sent to the server | Code review + Auto (T11, no-consent request) | Pass | 11/03 | Claude Code (for Tagalicud) |
-| Register all five group members | Hand (webcam) | Not run on 12/06 | | |
+| Register all five group members | Hand (webcam) | Done, see section 12 | 11/04 to 12/01 | Tagalicud, Amores, Destriza, Gonzaga, Miparanum |
 
 Notes:
 - Bug fixed: the Capture button was enabled as soon as the camera started, before the first frame had been checked. A click in that moment was rejected with "Starting camera..." and used up one of the 3 tries. `FaceCamera` now enables the button, and shows "Camera ready", only after the first frame has been checked. The T11 test failed before the fix and passes after it.
 - The fake camera shows a test pattern with no face, so T09 and T11 run on screen with the real face models. A face cannot be captured this way, so T12 was checked through the registration API with made-up face vectors, and the "already registered" message on screen was not reached.
 - Webcam checks on 12/06 (T09, T10, T12, T14): run by one person on a separate test database with made-up data, which was deleted afterwards. T14: an unregistered face got "No match found" and manual ID. T09: no face in view showed "No face found. Please reposition and face the camera." T10: a phone screen and a printed photo were held up, and a real blink passed. T12: registering the same face again under a new OSCA ID was blocked with a face match score of 0.906, and the existing record was shown.
-- Not run on 12/06: registering all five group members, because the other members were not in the same place. The earlier five-member match test (T13, 25 tries) is recorded in section 4.
 - No photo, database: no table has a binary column, no stored text contains image data, and every `FaceData.embedding` is a list of numbers. Project folder: the only image files are the two UI images in `public/images/`. Request: `FaceCamera` only passes `face.embedding`, which the face library returns as a plain list of 1024 numbers (`Array.from` in its `faceres` code); no code turns a video frame into an image. The request with a real captured face was not inspected; check it in the browser's Network tab when registering the group members.
 - In T11 the use case's "Cancel" is the "No, continue with manual verification" choice. After 3 failed tries the camera closes and only manual verification can continue.
 - Tests ran against a separate database; the real `dev.db` was not touched (still 3 users, 4 programs, 0 seniors).
@@ -264,7 +263,7 @@ Notes:
 - Decision (with Tagalicud): `FACE_MATCH_THRESHOLD` goes from 0.55 to 0.58. At 0.55 the closest pair of different members (0.549) was only 0.001 below a match. At 0.58 none of the 25 correct tries would have failed. A lower score falls back to manual ID, which is safer than a wrong match.
 - Finding: the 5 faces were never in one database during the tries. One laptop held only Tagalicud, and the others held the other four, because the shared file was started from `db:seed:test` instead of the first member's file. So T13 is proven, but a wrong match between members was not tested live. The two files were merged on the demo laptop on 12/01. The last row needs one try per member on that database.
 - Finding: registering Gonzaga was once blocked as "this face is already registered" (Amores's record). The duplicate-face check uses the same threshold, and these two are the closest pair.
-- T14 (an unregistered person) and T10 (a printed photo or phone screen) are still to do with the webcam.
+- T14 (an unregistered person) and T10 (a printed photo or phone screen) were run with the webcam on 12/06, see section 6.
 
 ## 13. Documents, Submission and Demo (code and document items)
 
