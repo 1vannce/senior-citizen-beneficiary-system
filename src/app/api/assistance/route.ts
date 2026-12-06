@@ -10,14 +10,14 @@ import { evaluateEligibility } from "@/lib/claims";
 const schema = z.object({
   beneficiaryId: z.string().min(1),
   programId: z.string().min(1, "Select a program"),
-  amountOrItems: z.string().trim().min(1, "Amount or items is required"),
-  remarks: z.string().trim().optional(),
+  amountOrItems: z.string().trim().min(1, "Amount or items is required").max(200, "Amount or items must be 200 characters or fewer"),
+  remarks: z.string().trim().max(500, "Remarks must be 500 characters or fewer").optional(),
   verificationMethod: z.enum(["FACE", "MANUAL_ID", "REPRESENTATIVE"]),
   // FACE: the live embedding is re-matched here so the server never trusts the browser's word.
   embedding: z.unknown().optional(),
   // MANUAL_ID / REPRESENTATIVE: staff confirms a government ID was checked
   idChecked: z.boolean().optional(),
-  representativeName: z.string().trim().optional(),
+  representativeName: z.string().trim().max(200, "Representative name must be 200 characters or fewer").optional(),
 });
 
 // Record Assistance (UC 5.0): saved only when identity and eligibility both pass.
