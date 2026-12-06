@@ -84,5 +84,5 @@ Run the E2E tests against a production build (`npm run build`, then `npx next st
 - **Face data after registration (decided 11/03):** on the record page an Administrator can **Remove face data** when a senior withdraws consent (the template is deleted and the record goes back to manual ID) and **Capture face data** for a record that has none, after the senior consents. Capture uses the same camera and duplicate-face check as registration. Both are logged.
 - **Text size and contrast (decided 11/03, changed 11/04):** text was set to at least 18px on 11/03, then scaled to 2/3 (at least 12px) on 11/04 because the screens looked too big. Grey text has at least 4.5:1 contrast. See Styling above.
 - **Login page:** shows no photo of people. The earlier photo of real seniors was removed from the app (it remains in old commits).
-- **Login role buttons:** visual only. The role comes from the account.
+- **Login role buttons:** the selected role must match the account. A mismatch shows the same error as a wrong password ("Incorrect username, password, or role") and does not count as a failed attempt.
 - Pages live in the `src/app/(app)/` route group so they share the logged-in layout. URLs are unchanged.

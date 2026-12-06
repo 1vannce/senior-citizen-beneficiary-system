@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { z } from "zod";
 import DataTable from "@/components/DataTable";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Field, Modal, PageHeader } from "@/components/ui";
 import { userCreateSchema } from "@/lib/validators";
 
@@ -246,8 +247,8 @@ function CreateUser({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
               <option value="ADMIN">Administrator</option>
             </select>
           </Field>
-          <Field label="Password *" error={errors.password?.message}>
-            <input type="password" className={cls(errors.password)} {...register("password")} />
+          <Field label="Password *" error={errors.password?.message} htmlFor="new-account-password">
+            <PasswordInput id="new-account-password" autoComplete="new-password" className={cls(errors.password)} {...register("password")} />
           </Field>
         </div>
         <div className="flex gap-3">
@@ -301,8 +302,14 @@ function EditUser({
               <option value="ADMIN">Administrator</option>
             </select>
           </Field>
-          <Field label="New password (optional)" error={errors.password?.[0]}>
-            <input type="password" className={`input ${errors.password ? "input-error" : ""}`} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label="New password (optional)" error={errors.password?.[0]} htmlFor="edit-account-password">
+            <PasswordInput
+              id="edit-account-password"
+              autoComplete="new-password"
+              className={`input ${errors.password ? "input-error" : ""}`}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </Field>
         </div>
         <div className="flex gap-3">

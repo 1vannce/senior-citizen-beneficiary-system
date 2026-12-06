@@ -2,10 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Run "npm run db:seed:test" first so the test accounts and test beneficiaries exist.
 
-async function login(page: Page, username: string, password: string) {
+async function login(page: Page, username: string, password: string, role = username === "admin" ? "Administrator" : "Staff") {
   await page.goto("/login");
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: role, exact: true }).click();
   // Wait for the sign-in request so a following page.goto() cannot cancel it
   const done = page.waitForResponse((r) => r.url().includes("/api/auth/callback/credentials"));
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -27,7 +28,7 @@ async function createUser(page: Page, prefix: string) {
   const name = `${prefix}${Date.now().toString().slice(-6)}`;
   await page.getByLabel("Username").fill(name);
   await page.getByLabel("Full name").fill("E2E Test");
-  await page.getByLabel("Password").fill("Passw0rd!");
+  await page.getByLabel("Password *").fill("Passw0rd!");
   await page.getByRole("button", { name: "Save account" }).click();
   await expect(page.getByText("Account created.")).toBeVisible();
   return name;
@@ -35,7 +36,7 @@ async function createUser(page: Page, prefix: string) {
 
 test("T01 wrong password shows an error and allows retry", async ({ page }) => {
   await login(page, "staff2", "wrong-password");
-  await expect(alert(page)).toContainText("Incorrect username or password");
+  await expect(alert(page)).toContainText("Incorrect username, password, or role");
   await loginOk(page, "staff2", "Staff@123");
 });
 
@@ -67,6 +68,33 @@ test("T03 deactivated account is denied", async ({ page }) => {
   await page.context().clearCookies();
   await login(page, name, "Passw0rd!");
   await expect(alert(page)).toContainText("deactivated");
+});
+
+test("the right password with the wrong role is refused without counting a failed attempt", async ({ page }) => {
+  await login(page, "admin", "Admin@123", "Staff");
+  await expect(alert(page)).toContainText("Incorrect username, password, or role");
+  await expect(page).toHaveURL(/login/);
+
+  // Five role mismatches do not lock a staff account
+  const name = await createUser(page, "role");
+  await page.context().clearCookies();
+  for (let i = 0; i < 5; i++) {
+    await login(page, name, "Passw0rd!", "Administrator");
+    await expect(alert(page)).toContainText("Incorrect username, password, or role");
+  }
+  await loginOk(page, name, "Passw0rd!");
+});
+
+test("the password eye button shows and hides the password", async ({ page }) => {
+  await page.goto("/login");
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("Secret@123");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("Secret@123");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
 });
 
 test("T04 staff does not see admin menus", async ({ page }) => {
@@ -128,7 +156,7 @@ test("T25 duplicate username shows an error", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Username").fill("staff2");
   await page.getByLabel("Full name").fill("E2E Test");
-  await page.getByLabel("Password").fill("Passw0rd!");
+  await page.getByLabel("Password *").fill("Passw0rd!");
   await page.getByRole("button", { name: "Save account" }).click();
   await expect(page.getByText("That username is already taken.")).toBeVisible();
 });
@@ -147,7 +175,7 @@ test("new account can sign in; password needs 8 characters", async ({ page }) =>
   await loginOk(page, "admin", "Admin@123");
   await page.goto("/admin/users");
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("Password").fill("Pass12!");
+  await page.getByLabel("Password *").fill("Pass12!");
   await page.getByRole("button", { name: "Save account" }).click();
   await expect(page.getByText("Password must be at least 8 characters")).toBeVisible();
 
