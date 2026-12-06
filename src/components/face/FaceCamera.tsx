@@ -7,6 +7,8 @@ import { EYE_OPEN_ABOVE, NO_BLINK, blinkConfirmed, eyeOpenness, nextBlinkState, 
 
 const MAX_TRIES = 3;
 const LIVENESS_MIN = 0.5;
+// The camera checks a few times a second, so a quick blink can be missed. Ask for a slow one.
+const BLINK_PROMPT = "Close your eyes for about a second, then open them, to confirm a live person.";
 
 type Props = {
   actionLabel: string;
@@ -125,7 +127,7 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
             if (ratio < 0.25) next = { ready: false, liveOk, message: "Move closer to the camera." };
             else if (ratio > 0.8) next = { ready: false, liveOk, message: "Move back a little." };
             else if (yaw > 0.35) next = { ready: false, liveOk, message: "Face the camera straight on." };
-            else if (!blinked) next = { ready: false, liveOk, message: "Close your eyes for a moment, then open them, to confirm a live person." };
+            else if (!blinked) next = { ready: false, liveOk, message: BLINK_PROMPT };
             else if (openness !== null && openness < EYE_OPEN_ABOVE) next = { ready: false, liveOk, message: "Open your eyes and hold still." };
             else next = { ready: true, liveOk, message: "Face detected. Hold still.", embedding: face.embedding };
           }
@@ -154,6 +156,8 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
     const cur = liveRef.current;
     let problem = "";
     if (!cur.ready || !cur.embedding?.length) problem = cur.message;
+    // The blink must still be recent now, not only when the last frame was checked
+    else if (!blinkConfirmed(blinkRef.current, Date.now())) problem = BLINK_PROMPT;
     else if (!cur.liveOk) problem = "Liveness check failed. Please look at the camera directly. Photos and screens are not accepted.";
 
     if (problem) {
@@ -168,6 +172,7 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
     }
     setRejection("");
     blinkRef.current = NO_BLINK; // the next capture needs a new blink
+    liveRef.current = { ...cur, ready: false }; // so a double click cannot capture again before the next frame
     onCapture(cur.embedding!);
   }, [tries, onCapture, onGiveUp]);
 
