@@ -9,7 +9,7 @@ export default async function ReportsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="10.0 Generate Reports"
+        eyebrow="8.0 Generate Reports"
         title="Generate Reports"
         subtitle="Select a report and filters. Reports exclude personal contact details."
       />
