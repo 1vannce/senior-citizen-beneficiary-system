@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import type { Human } from "@vladmandic/human";
+import { EYE_OPEN_ABOVE, NO_BLINK, blinkConfirmed, eyeOpenness, nextBlinkState, type BlinkState } from "@/lib/liveness";
 
 const MAX_TRIES = 3;
 const LIVENESS_MIN = 0.5;
+// The camera checks a few times a second, so a quick blink can be missed. Ask for a slow one.
+const BLINK_PROMPT = "Close your eyes for about a second, then open them, to confirm a live person.";
 
 type Props = {
   actionLabel: string;
@@ -66,6 +69,7 @@ function loadHuman(): Promise<Human> {
 export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGiveUp, onUnavailable }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const liveRef = useRef<Live>({ ready: false, message: "Starting camera...", liveOk: false });
+  const blinkRef = useRef<BlinkState>(NO_BLINK);
   const [status, setStatus] = useState<"loading" | "running" | "stopped">("loading");
   const [live, setLive] = useState<Live>(liveRef.current);
   const [tries, setTries] = useState(0);
@@ -109,6 +113,11 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
           const result = await human.detect(video);
           const face = result.face[0];
           let next: Live;
+          // A photo or a phone screen shows a still face, so a capture needs a recent blink (see lib/liveness.ts)
+          const openness = face ? eyeOpenness(face.mesh) : null;
+          const now = Date.now();
+          blinkRef.current = nextBlinkState(blinkRef.current, openness, now);
+          const blinked = blinkConfirmed(blinkRef.current, now);
           if (!face) {
             next = { ready: false, liveOk: false, message: "No face found. Please reposition and face the camera." };
           } else {
@@ -118,6 +127,8 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
             if (ratio < 0.25) next = { ready: false, liveOk, message: "Move closer to the camera." };
             else if (ratio > 0.8) next = { ready: false, liveOk, message: "Move back a little." };
             else if (yaw > 0.35) next = { ready: false, liveOk, message: "Face the camera straight on." };
+            else if (!blinked) next = { ready: false, liveOk, message: BLINK_PROMPT };
+            else if (openness !== null && openness < EYE_OPEN_ABOVE) next = { ready: false, liveOk, message: "Open your eyes and hold still." };
             else next = { ready: true, liveOk, message: "Face detected. Hold still.", embedding: face.embedding };
           }
           liveRef.current = next;
@@ -145,6 +156,8 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
     const cur = liveRef.current;
     let problem = "";
     if (!cur.ready || !cur.embedding?.length) problem = cur.message;
+    // The blink must still be recent now, not only when the last frame was checked
+    else if (!blinkConfirmed(blinkRef.current, Date.now())) problem = BLINK_PROMPT;
     else if (!cur.liveOk) problem = "Liveness check failed. Please look at the camera directly. Photos and screens are not accepted.";
 
     if (problem) {
@@ -158,6 +171,8 @@ export default function FaceCamera({ actionLabel, hint, aside, onCapture, onGive
       return;
     }
     setRejection("");
+    blinkRef.current = NO_BLINK; // the next capture needs a new blink
+    liveRef.current = { ...cur, ready: false }; // so a double click cannot capture again before the next frame
     onCapture(cur.embedding!);
   }, [tries, onCapture, onGiveUp]);
 

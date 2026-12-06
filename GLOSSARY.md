@@ -69,7 +69,7 @@ The similarity score a face must reach to count as a match (`FACE_MATCH_THRESHOL
 _Avoid_: confidence, match rate
 
 **Liveness check**:
-The check that the camera sees a real, live face and not a photo or screen.
+The check that the camera sees a real, live face and not a photo or screen. It combines the antispoof and liveness scores with a blink the senior makes during capture.
 _Avoid_: anti-spoof (it is one part of it), face detection
 
 **Needs manual verification**:
