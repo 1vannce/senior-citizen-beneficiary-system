@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Beneficiary } from "@prisma/client";
-import { changedFields, editValues, isOngoingTransaction, ONGOING_TRANSACTION_MINUTES, searchWhere } from "@/lib/beneficiaries";
+import { changedFields, editValues, isOngoingTransaction, ONGOING_TRANSACTION_MINUTES, searchWhere, uniqueViolation } from "@/lib/beneficiaries";
 
 const fields = (w: string) => ({
   OR: [
@@ -75,5 +75,17 @@ describe("changedFields (T24)", () => {
   it("names each changed field, including a value that was cleared or added", () => {
     const after = { ...before, email: "ana@example.com", emergencyMobile: "09179999999", contactNo: "" };
     expect(changedFields(before, after)).toEqual(["Contact number", "Email address", "Emergency contact number"]);
+  });
+});
+
+describe("uniqueViolation", () => {
+  it("lists the columns of a Prisma unique-constraint error", () => {
+    expect(uniqueViolation({ code: "P2002", meta: { target: ["referenceNo"] } })).toEqual(["referenceNo"]);
+    expect(uniqueViolation({ code: "P2002", meta: { target: "Beneficiary_oscaIdNo_key" } })).toEqual(["Beneficiary_oscaIdNo_key"]);
+  });
+  it("ignores any other error", () => {
+    expect(uniqueViolation(new Error("boom"))).toBeNull();
+    expect(uniqueViolation({ code: "P2025" })).toBeNull();
+    expect(uniqueViolation(null)).toBeNull();
   });
 });

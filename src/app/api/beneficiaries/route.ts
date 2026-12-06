@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireApiUser } from "@/lib/session";
 import { writeAudit } from "@/lib/audit";
 import { embeddingSchema, overrideReasonSchema, registerSchema } from "@/lib/validators";
-import { matchFace, nextReferenceNo, searchWhere, summary } from "@/lib/beneficiaries";
+import { matchFace, nextReferenceNo, searchWhere, summary, uniqueViolation } from "@/lib/beneficiaries";
 import { duplicateFaceDecision, overrideAuditReason } from "@/lib/face";
 
 // Search by name, reference number or OSCA ID. `osca` does an exact OSCA ID lookup.
@@ -86,8 +86,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const referenceNo = await nextReferenceNo();
-  const created = await db.$transaction(async (tx) => {
+  const save = (referenceNo: string) => db.$transaction(async (tx) => {
     const b = await tx.beneficiary.create({
       data: {
         referenceNo,
@@ -136,6 +135,24 @@ export async function POST(req: Request) {
     if (overrideReason) await writeAudit(user.id, "OVERRIDE_DUPLICATE_FACE", "Beneficiary", b.id, overrideReason, tx);
     return b;
   });
+
+  // Two registrations at once can pick the same reference number or OSCA ID: retry the first, report the second.
+  let created: Awaited<ReturnType<typeof save>> | undefined;
+  for (let attempt = 0; !created; attempt++) {
+    try {
+      created = await save(await nextReferenceNo());
+    } catch (err) {
+      const columns = uniqueViolation(err);
+      if (columns?.includes("oscaIdNo")) {
+        const existing = await db.beneficiary.findUnique({ where: { oscaIdNo: data.oscaIdNo } });
+        return NextResponse.json(
+          { error: "This OSCA ID number is already registered.", code: "DUPLICATE_OSCA", existing: existing ? summary(existing) : null },
+          { status: 409 },
+        );
+      }
+      if (!columns?.includes("referenceNo") || attempt >= 4) throw err;
+    }
+  }
 
   return NextResponse.json({ beneficiary: summary(created), hasFace: !!embedding }, { status: 201 });
 }

@@ -27,14 +27,13 @@ export async function POST(req: Request) {
     );
   }
 
-  const created = await db.user.create({
-    data: {
-      username: d.username,
-      fullName: d.fullName,
-      role: d.role,
-      passwordHash: await bcrypt.hash(d.password, 10),
-    },
+  const passwordHash = await bcrypt.hash(d.password, 10);
+  const created = await db.$transaction(async (tx) => {
+    const u = await tx.user.create({
+      data: { username: d.username, fullName: d.fullName, role: d.role, passwordHash },
+    });
+    await writeAudit(auth.user.id, "CREATE_USER", "User", u.id, `Role ${d.role}`, tx);
+    return u;
   });
-  await writeAudit(auth.user.id, "CREATE_USER", "User", created.id, `Role ${d.role}`);
   return NextResponse.json({ id: created.id }, { status: 201 });
 }

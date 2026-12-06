@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, beneficiaryEditSchema, beneficiarySchema, registerSchema, userCreateSchema, userEditSchema } from "@/lib/validators";
+import { ageOn, beneficiaryEditSchema, beneficiarySchema, isRealDate, registerSchema, userCreateSchema, userEditSchema } from "@/lib/validators";
 
 const valid = {
   firstName: "Maria",
@@ -94,5 +94,48 @@ describe("userEditSchema", () => {
   });
   it("rejects a new password shorter than 8 characters", () => {
     expect(userEditSchema.safeParse({ ...base, password: "1234567" }).success).toBe(false);
+  });
+});
+
+describe("calendar dates", () => {
+  const full = {
+    ...valid,
+    birthplace: "Cebu City",
+    civilStatus: "Single",
+    contactNo: "09170000000",
+    city: "Cebu City",
+    province: "Cebu",
+    emergencyName: "Ana",
+    emergencyRelationship: "Child",
+    emergencyMobile: "09170000001",
+    idType: "OSCA ID",
+    placeOfIssue: "Cebu City",
+    issueDate: "2020-01-15",
+  };
+  const fieldErrors = (input: object) => {
+    const r = registerSchema.safeParse(input);
+    return r.success ? {} : r.error.flatten().fieldErrors;
+  };
+
+  it("isRealDate rejects a day that does not exist", () => {
+    expect(isRealDate("2026-02-30")).toBe(false);
+    expect(isRealDate("2024-02-29")).toBe(true);
+    expect(isRealDate("2026-2-3")).toBe(false);
+  });
+  it("rejects 30 February as a birth date or issue date", () => {
+    expect(fieldErrors({ ...full, birthDate: "1950-02-30" })).toHaveProperty("birthDate");
+    expect(fieldErrors({ ...full, issueDate: "2020-02-30" })).toHaveProperty("issueDate");
+  });
+  it("rejects an ID that expires before it was issued or is issued in the future", () => {
+    expect(fieldErrors({ ...full, expiryDate: "2019-12-31" })).toHaveProperty("expiryDate");
+    expect(fieldErrors({ ...full, issueDate: "2999-01-01" })).toHaveProperty("issueDate");
+    expect(registerSchema.safeParse({ ...full, expiryDate: "2030-01-15" }).success).toBe(true);
+  });
+  it("applies the same ID date rules to an edit", () => {
+    const edit = { ...full, city: undefined, province: undefined, reason: "Fix", expiryDate: "2019-12-31" };
+    expect(beneficiaryEditSchema.safeParse(edit).success).toBe(false);
+  });
+  it("rejects text over the length limit", () => {
+    expect(fieldErrors({ ...full, address: "x".repeat(201) })).toHaveProperty("address");
   });
 });

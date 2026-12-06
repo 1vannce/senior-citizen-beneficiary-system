@@ -50,6 +50,14 @@ export async function nextReferenceNo(): Promise<string> {
   return `${prefix}${String(n).padStart(4, "0")}`;
 }
 
+// A unique-constraint error from Prisma names the columns that collided.
+export function uniqueViolation(err: unknown): string[] | null {
+  const e = err as { code?: string; meta?: { target?: string | string[] } } | null;
+  if (e?.code !== "P2002") return null;
+  const t = e.meta?.target;
+  return Array.isArray(t) ? t : t ? [t] : [];
+}
+
 export async function matchFace(embedding: number[]): Promise<MatchResult> {
   const faces = await db.faceData.findMany({ select: { beneficiaryId: true, embedding: true } });
   return findMatch(

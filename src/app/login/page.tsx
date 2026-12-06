@@ -14,7 +14,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 const MESSAGES: Record<string, string> = {
   INVALID: "Incorrect username, password, or role. Please try again.",
-  LOCKED: "This account is locked after too many failed attempts. Please contact the Administrator.",
+  LOCKED: "This account is locked after too many failed attempts. Try again in 15 minutes or contact the Administrator.",
   INACTIVE: "This account is deactivated. Access denied.",
 };
 

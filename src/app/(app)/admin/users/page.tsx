@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requirePageUser } from "@/lib/session";
 import { dateTime } from "@/lib/format";
+import { isLocked } from "@/lib/lockout";
 import UsersClient from "./UsersClient";
 
 export default async function UsersPage() {
@@ -15,7 +16,7 @@ export default async function UsersPage() {
     fullName: u.fullName,
     role: u.role as "STAFF" | "ADMIN",
     isActive: u.isActive,
-    locked: !!u.lockedAt,
+    locked: isLocked(u.lockedAt),
   }));
   const names = new Map(users.map((u) => [u.id, u.username]));
   const log = audit.map((a) => ({
