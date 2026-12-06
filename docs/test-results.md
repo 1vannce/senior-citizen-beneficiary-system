@@ -51,7 +51,7 @@ Notes:
 | Check | How | Result | Date | Tester |
 |---|---|---|---|---|
 | T13 a registered member faces the camera and the match is confirmed | Hand (webcam, 25 tries, section 12) | Pass | 11/12 to 12/01 | Tagalicud, Amores, Destriza, Gonzaga, Miparanum |
-| T14 an unregistered person gets "no match" and manual ID is offered | Hand (webcam) | Not run yet | | |
+| T14 an unregistered person gets "no match" and manual ID is offered | Hand (webcam, test database) | Pass | 12/06 | Tagalicud |
 | Match logic: a near-identical face vector matches the right record; an unrelated one gets no match | Auto (API, made-up face vectors) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T15 face models fail to load, so manual ID is offered | Auto (model files blocked in the browser) | Pass after fix | 11/03 | Claude Code (for Tagalicud) |
 | A record with no face data is flagged and verified through manual ID | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
@@ -84,19 +84,21 @@ Notes:
 | Check | How | Result | Date | Tester |
 |---|---|---|---|---|
 | T09 no face in view shows "No face found. Please reposition and face the camera." | Auto (fake camera, real face models) + Hand (screenshot) | Pass | 11/03 | Claude Code (for Tagalicud) |
-| T09 with a real person stepping out of view | Hand (webcam) | Not run yet | | |
-| T10 a printed photo or a phone screen fails liveness | Hand (webcam) | Not run yet | | |
+| T09 with a real person stepping out of view | Hand (webcam, test database) | Pass | 12/06 | Tagalicud |
+| T10 a printed photo or a phone screen fails liveness | Hand (webcam, test database) | Pass | 12/06 | Tagalicud |
 | T11 3 failed tries, then manual verification, flags the record and saves no face data | Auto (fake camera) | Pass after fix | 11/03 | Claude Code (for Tagalicud) |
 | T12 (logic) a second capture of a registered face, under a new OSCA ID, is blocked and the existing record is returned; a different face is not blocked | Auto (API, made-up face vectors) | Pass | 11/03 | Claude Code (for Tagalicud) |
-| T12 the same person registering twice in front of the webcam | Hand (webcam) | Not run yet | | |
+| T12 the same person registering twice in front of the webcam | Hand (webcam, test database) | Pass | 12/06 | Tagalicud |
 | No photo is saved: database | Auto (scan of the test database after the full suite) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | No photo is saved: project folder | Hand (file search after the full suite) | Pass | 11/03 | Claude Code (for Tagalicud) |
 | No photo is saved: request sent to the server | Code review + Auto (T11, no-consent request) | Pass | 11/03 | Claude Code (for Tagalicud) |
-| Register all five group members | Hand (webcam) | Not run yet | | |
+| Register all five group members | Hand (webcam) | Not run on 12/06 | | |
 
 Notes:
 - Bug fixed: the Capture button was enabled as soon as the camera started, before the first frame had been checked. A click in that moment was rejected with "Starting camera..." and used up one of the 3 tries. `FaceCamera` now enables the button, and shows "Camera ready", only after the first frame has been checked. The T11 test failed before the fix and passes after it.
 - The fake camera shows a test pattern with no face, so T09 and T11 run on screen with the real face models. A face cannot be captured this way, so T12 was checked through the registration API with made-up face vectors, and the "already registered" message on screen was not reached.
+- Webcam checks on 12/06 (T09, T10, T12, T14): run by one person on a separate test database with made-up data, which was deleted afterwards. T14: an unregistered face got "No match found" and manual ID. T09: no face in view showed "No face found. Please reposition and face the camera." T10: a phone screen and a printed photo were held up, and a real blink passed. T12: registering the same face again under a new OSCA ID was blocked with a face match score of 0.906, and the existing record was shown.
+- Not run on 12/06: registering all five group members, because the other members were not in the same place. The earlier five-member match test (T13, 25 tries) is recorded in section 4.
 - No photo, database: no table has a binary column, no stored text contains image data, and every `FaceData.embedding` is a list of numbers. Project folder: the only image files are the two UI images in `public/images/`. Request: `FaceCamera` only passes `face.embedding`, which the face library returns as a plain list of 1024 numbers (`Array.from` in its `faceres` code); no code turns a video frame into an image. The request with a real captured face was not inspected; check it in the browser's Network tab when registering the group members.
 - In T11 the use case's "Cancel" is the "No, continue with manual verification" choice. After 3 failed tries the camera closes and only manual verification can continue.
 - Tests ran against a separate database; the real `dev.db` was not touched (still 3 users, 4 programs, 0 seniors).
@@ -181,7 +183,7 @@ Notes:
 
 ### T01-T28 summary
 
-Status of every checklist row after modules 1-10. "Auto" rows pass in the Playwright suite on a production build; webcam rows still need a person in front of the camera.
+Status of every checklist row after modules 1-10. "Auto" rows pass in the Playwright suite on a production build; the webcam rows were run by hand, see the results below.
 
 | ID | Test | How | Result | Date | Tester |
 |---|---|---|---|---|---|
@@ -193,12 +195,12 @@ Status of every checklist row after modules 1-10. "Auto" rows pass in the Playwr
 | T06 | Age 59 | Auto + unit | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T07 | No consent | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T08 | Same OSCA ID twice | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
-| T09 | No face in camera | Auto (fake camera) | Pass; webcam check not run | 11/03 | Claude Code (for Tagalicud) |
-| T10 | Printed photo held up | Hand (webcam) | Not run yet | | |
+| T09 | No face in camera | Auto (fake camera) + Hand (webcam) | Pass | 11/03, 12/06 | Claude Code (for Tagalicud), Tagalicud |
+| T10 | Printed photo held up | Hand (webcam) | Pass | 12/06 | Tagalicud |
 | T11 | 3 failed tries, then manual verification | Auto (fake camera) | Pass | 11/03 | Claude Code (for Tagalicud) |
-| T12 | Same face registered again | Auto (API, made-up face vectors) | Pass; webcam check not run | 11/03 | Claude Code (for Tagalicud) |
-| T13 | Registered member faces camera | Auto (API, made-up face vectors) | Pass; webcam check not run | 11/03 | Claude Code (for Tagalicud) |
-| T14 | Unregistered person | Auto (API, made-up face vectors) | Pass; webcam check not run | 11/03 | Claude Code (for Tagalicud) |
+| T12 | Same face registered again | Auto (API, made-up face vectors) + Hand (webcam) | Pass | 11/03, 12/06 | Claude Code (for Tagalicud), Tagalicud |
+| T13 | Registered member faces camera | Auto (API, made-up face vectors) + Hand (webcam, 25 tries) | Pass | 11/03, 11/12 to 12/01 | Claude Code (for Tagalicud), group |
+| T14 | Unregistered person | Auto (API, made-up face vectors) + Hand (webcam) | Pass | 11/03, 12/06 | Claude Code (for Tagalicud), Tagalicud |
 | T15 | Face models fail to load | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T16 | Claim again within 90 days | Auto + unit | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T17 | Deactivated beneficiary | Auto + unit | Pass | 11/03 | Claude Code (for Tagalicud) |
@@ -213,6 +215,8 @@ Status of every checklist row after modules 1-10. "Auto" rows pass in the Playwr
 | T26 | Admin deactivates self | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T27 | Filter with no results | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T28 | Export CSV | Auto + Hand (Excel) | Pass | 11/03 | Claude Code (for Tagalicud) |
+
+Re-run on 12/06 after the audit fixes (PR #18): 80 unit tests and all 49 Playwright tests pass on a production build against a separate test database.
 
 ### Whole-system checks
 
