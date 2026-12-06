@@ -69,7 +69,7 @@ Run the E2E tests against a production build (`npm run build`, then `npx next st
 - Cosine similarity, threshold `FACE_MATCH_THRESHOLD` in `.env`, set to **0.58** after the webcam accuracy test (to-do section 12, 12/01). All 25 tries by the 5 members matched the right person, and the lowest correct score was 0.594. The closest pair of two different registered members scored 0.549. 0.58 sits between them. A senior who scores lower gets "no match" and staff verify their ID by hand, which is safer than releasing assistance to the wrong person. After changing it in `.env`, restart the server.
 - The duplicate-face check at registration uses the same threshold.
 - Two records within 0.03 of the best score are treated as ambiguous and the staff is sent to ID verification.
-- Liveness uses Human's antispoof and liveness models (score of at least 0.5 each). Adjust `LIVENESS_MIN` in `src/components/face/FaceCamera.tsx` if real faces are rejected or photos pass.
+- Liveness uses Human's antispoof and liveness models (score of at least 0.5 each). Those scores alone let a printed photo and a phone screen through in the 12/05 and 12/06 camera test (T10), so a capture also needs a blink: the eyes must open, close and open again within the last 10 seconds (`src/lib/liveness.ts`). A recorded video of the person blinking could still pass, so the Staff stays with the senior. Adjust `LIVENESS_MIN` in `src/components/face/FaceCamera.tsx` if real faces are rejected.
 - Model files are served from `public/models` so the app works offline.
 
 ## Notes and design decisions
