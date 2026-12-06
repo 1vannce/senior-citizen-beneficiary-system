@@ -59,7 +59,7 @@ Notes:
 
 Notes:
 - Bug fixed: when the model files could not be loaded, the face library only logged the errors, so the screen stayed on "Starting camera and loading face models..." and never offered manual ID. `FaceCamera` now checks that every model loaded and switches to manual ID if not. With the models present, loading still works.
-- The automated face checks use made-up number vectors instead of a camera, so they test the matching and the screens around it, not the face reading itself. T13 and T14 still need a person in front of the webcam.
+- The automated face checks use made-up number vectors instead of a camera, so they test the matching and the screens around it, not the face reading itself. T13 and T14 were then run with a person in front of the webcam (see the rows above).
 - The ambiguous screen (the warning and the two records) is only reached through the camera, so it was checked through the API, not on screen.
 - Tests ran against a separate database (`DATABASE_URL` pointing to a scratch file); the real `dev.db` was not touched.
 
@@ -243,7 +243,7 @@ Notes:
 - Bug fixed: the register page relied only on the shared layout's sign-in check. It now calls `requirePageUser()` like every other page. A new test checks every page and API route signed out (sent to login, or 401) and as Staff (Admin pages and APIs refused).
 - The Admin header showed "OSCA Administrator, OSCA Administrator". It now shows the account name once, next to the "System Administrator" badge.
 - `.env` and `prisma/dev.db` were never committed. `.env.example` lists every variable the code and seed read. No real emails or phone numbers are in tracked files. Test data uses made-up names only.
-- Not done here: T10 and the webcam halves of T09 and T12-T14 still need a person in front of the camera. The dashboard greets "Good evening, OSCA" because it uses the first word of the account name. Search still treats "Ñ" and "ñ" as different letters (module 2). Both are left for section 13.
+- Not done here: T10 and the webcam halves of T09 and T12-T14 still need a person in front of the camera. The dashboard greets "Good evening, OSCA" because it uses the first word of the account name. Search still treats "Ñ" and "ñ" as different letters (module 2). Both are left for section 13. Done later: the webcam checks on 12/06 (section 6), and the greeting and Ñ search in section 13.
 - Tests ran against a separate database; the real `dev.db` was not touched.
 
 ## 12. Face Accuracy and Threshold
