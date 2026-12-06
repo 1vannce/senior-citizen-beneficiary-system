@@ -33,23 +33,25 @@ export async function PATCH(req: Request, { params }: Ctx) {
     );
   }
 
-  await db.user.update({
-    where: { id },
-    data: {
-      fullName: d.fullName,
-      role: d.role,
-      isActive: d.isActive,
-      ...(d.password ? { passwordHash: await bcrypt.hash(d.password, 10) } : {}),
-      ...(d.unlock ? { lockedAt: null, failedAttempts: 0 } : {}),
-    },
-  });
-
+  const passwordHash = d.password ? await bcrypt.hash(d.password, 10) : null;
   const notes = [
     existing.isActive !== d.isActive ? (d.isActive ? "activated" : "deactivated") : null,
     existing.role !== d.role ? `role ${existing.role}->${d.role}` : null,
     d.password ? "password reset" : null,
     d.unlock ? "unlocked" : null,
   ].filter(Boolean);
-  await writeAudit(auth.user.id, "UPDATE_USER", "User", id, notes.join(", ") || "details edited");
+  await db.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id },
+      data: {
+        fullName: d.fullName,
+        role: d.role,
+        isActive: d.isActive,
+        ...(passwordHash ? { passwordHash } : {}),
+        ...(d.unlock ? { lockedAt: null, failedAttempts: 0 } : {}),
+      },
+    });
+    await writeAudit(auth.user.id, "UPDATE_USER", "User", id, notes.join(", ") || "details edited", tx);
+  });
   return NextResponse.json({ ok: true });
 }
