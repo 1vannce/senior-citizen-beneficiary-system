@@ -4,13 +4,14 @@ import { NextResponse } from "next/server";
 import type { User } from "@prisma/client";
 import { authOptions } from "./auth";
 import { db } from "./db";
+import { isLocked } from "./lockout";
 
 // Reads the user fresh from the database so a deactivated account loses access immediately.
 export async function getCurrentUser(): Promise<User | null> {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return null;
   const user = await db.user.findUnique({ where: { id: session.user.id } });
-  return user && user.isActive && !user.lockedAt ? user : null;
+  return user && user.isActive && !isLocked(user.lockedAt) ? user : null;
 }
 
 export async function requirePageUser(role?: "ADMIN"): Promise<User> {

@@ -9,7 +9,7 @@ All runs use the test data (`npm run db:seed:test`) and a production build (`npm
 | Check | How | Result | Date | Tester |
 |---|---|---|---|---|
 | T01 wrong password shows an error and allows a retry | Auto + Hand | Pass | 11/03 | Claude Code (for Tagalicud) |
-| T02 5 wrong passwords lock the account, "contact the Administrator" message | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
+| T02 5 wrong passwords lock the account for 15 minutes, "try again or contact the Administrator" message | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T03 deactivated account is denied | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | T04 Staff does not see User Accounts, Beneficiary Records or Reports, and is sent to the dashboard when typing those addresses | Auto | Pass | 11/03 | Claude Code (for Tagalicud) |
 | Idle timeout: still signed in at 14 minutes, signed out after 15 | Auto (fake browser clock, limit left at 15) | Pass | 11/03 | Claude Code (for Tagalicud) |
