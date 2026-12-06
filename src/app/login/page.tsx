@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ClipboardCheck, Fingerprint, History, Lock, type LucideIcon } from "lucide-react";
+import { PasswordInput } from "@/components/PasswordInput";
 import { loginSchema } from "@/lib/validators";
 import type { z } from "zod";
 
@@ -25,7 +26,7 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
 
 export default function LoginPage() {
   const [error, setError] = useState("");
-  // Visual only for now: the signed-in account decides the role.
+  // Sent with the credentials; the account must have this role to sign in.
   const [role, setRole] = useState<"STAFF" | "ADMIN">("STAFF");
   // Before hydration a click would submit natively and put the password in the URL.
   const [hydrated, setHydrated] = useState(false);
@@ -38,7 +39,7 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginForm) {
     setError("");
-    const res = await signIn("credentials", { ...values, redirect: false });
+    const res = await signIn("credentials", { ...values, role, redirect: false });
     if (res?.error) {
       setError(MESSAGES[res.error] ?? "Unable to sign in. Please try again.");
       return;
@@ -125,9 +126,8 @@ export default function LoginPage() {
             <label htmlFor="password" className="label">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               placeholder="Enter your password"
               className={`input tracking-[1px] ${errors.password ? "input-error" : ""}`}

@@ -142,7 +142,30 @@ export function Modal({
   );
 }
 
-export function Field({ label, error, children, className }: { label: string; error?: string; children: React.ReactNode; className?: string }) {
+export function Field({
+  label,
+  error,
+  children,
+  className,
+  htmlFor,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+  className?: string;
+  // Pass when the field holds a button (PasswordInput), so the button's name stays out of the input's label
+  htmlFor?: string;
+}) {
+  if (htmlFor)
+    return (
+      <div className={`block ${className ?? ""}`}>
+        <label htmlFor={htmlFor} className="label">
+          {label}
+        </label>
+        {children}
+        {error && <span className="error-text">{error}</span>}
+      </div>
+    );
   return (
     <label className={`block ${className ?? ""}`}>
       <span className="label">{label}</span>

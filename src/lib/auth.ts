@@ -12,7 +12,7 @@ export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "Credentials",
-      credentials: { username: {}, password: {} },
+      credentials: { username: {}, password: {}, role: {} },
       // Thrown messages (INVALID / LOCKED / INACTIVE) reach the login page as signIn().error
       async authorize(credentials) {
         const username = credentials?.username?.trim();
@@ -38,6 +38,9 @@ export const authOptions: NextAuthOptions = {
           }
           throw new Error("INVALID");
         }
+        // The role picked on the login page must match the account. Same generic error, no
+        // failed attempt counted: a "wrong role" message would confirm the password was right.
+        if (credentials?.role !== user.role) throw new Error("INVALID");
 
         await db.user.update({ where: { id: user.id }, data: { failedAttempts: 0 } });
         await writeAudit(user.id, "LOGIN", "User", user.id);
