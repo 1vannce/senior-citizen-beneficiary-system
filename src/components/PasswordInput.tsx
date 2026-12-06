@@ -10,12 +10,12 @@ export function PasswordInput({ className, ...props }: Omit<React.ComponentProps
   const Icon = shown ? EyeOff : Eye;
   return (
     <div className="relative">
-      <input {...props} type={shown ? "text" : "password"} className={`${className ?? "input"} pr-14`} />
+      <input {...props} type={shown ? "text" : "password"} spellCheck={false} autoCapitalize="off" autoCorrect="off" className={`${className ?? "input"} pr-14`} />
       <button
         type="button"
         onClick={() => setShown((s) => !s)}
         aria-label={shown ? "Hide password" : "Show password"}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[var(--field-radius)] text-[#56627a] hover:text-[#1755b3] focus-visible:outline-2 focus-visible:outline-[#1755b3]"
+        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[var(--field-radius)] text-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
       >
         <Icon className="size-5" aria-hidden />
       </button>

@@ -36,7 +36,7 @@ async function createUser(page: Page, prefix: string) {
 
 test("T01 wrong password shows an error and allows retry", async ({ page }) => {
   await login(page, "staff2", "wrong-password");
-  await expect(alert(page)).toContainText("Incorrect username or password");
+  await expect(alert(page)).toContainText("Incorrect username, password, or role");
   await loginOk(page, "staff2", "Staff@123");
 });
 
@@ -72,7 +72,7 @@ test("T03 deactivated account is denied", async ({ page }) => {
 
 test("the right password with the wrong role is refused without counting a failed attempt", async ({ page }) => {
   await login(page, "admin", "Admin@123", "Staff");
-  await expect(alert(page)).toContainText("Incorrect username or password");
+  await expect(alert(page)).toContainText("Incorrect username, password, or role");
   await expect(page).toHaveURL(/login/);
 
   // Five role mismatches do not lock a staff account
@@ -80,7 +80,7 @@ test("the right password with the wrong role is refused without counting a faile
   await page.context().clearCookies();
   for (let i = 0; i < 5; i++) {
     await login(page, name, "Passw0rd!", "Administrator");
-    await expect(alert(page)).toContainText("Incorrect username or password");
+    await expect(alert(page)).toContainText("Incorrect username, password, or role");
   }
   await loginOk(page, name, "Passw0rd!");
 });

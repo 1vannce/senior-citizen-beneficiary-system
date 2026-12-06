@@ -13,7 +13,7 @@ import type { z } from "zod";
 type LoginForm = z.infer<typeof loginSchema>;
 
 const MESSAGES: Record<string, string> = {
-  INVALID: "Incorrect username or password. Please try again.",
+  INVALID: "Incorrect username, password, or role. Please try again.",
   LOCKED: "This account is locked after too many failed attempts. Please contact the Administrator.",
   INACTIVE: "This account is deactivated. Access denied.",
 };

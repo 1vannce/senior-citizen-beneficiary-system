@@ -38,8 +38,9 @@ export const authOptions: NextAuthOptions = {
           }
           throw new Error("INVALID");
         }
-        // The role picked on the login page must match the account. Same generic error, no
-        // failed attempt counted: a "wrong role" message would confirm the password was right.
+        // The role picked on the login page must match the account. This checks intent, not
+        // security: it adds no protection to the password. The message stays generic, and a
+        // mismatch is not a failed attempt, so picking the wrong role cannot lock an account.
         if (credentials?.role !== user.role) throw new Error("INVALID");
 
         await db.user.update({ where: { id: user.id }, data: { failedAttempts: 0 } });
