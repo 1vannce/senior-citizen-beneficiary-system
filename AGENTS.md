@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repo. Humans: see `README.md` for 
 
 Senior Citizen Beneficiary Verification System (SCBVS), the PC-317 IHCI final project. It runs on one laptop with a webcam and holds real senior citizen records, entered through the app. Real records live only in the local database; never put them in the repo, which is public. The full plan is in `../SCBVS-Prototype-Plan.md` (use cases, phases, the T01-T28 test checklist).
 
-Stack: Next.js 15 (App Router), TypeScript, Tailwind 4, Prisma 6 + SQLite, next-auth (credentials) + bcryptjs, `@vladmandic/human` (in-browser face recognition), react-hook-form + Zod, TanStack Table, papaparse. All code is TypeScript; do not add Python.
+Stack: Next.js 15 (App Router), TypeScript, Tailwind 4, Prisma 6 + SQLite, next-auth (credentials) + bcryptjs, `@vladmandic/human` (in-browser face recognition), react-hook-form + Zod, TanStack Table, exceljs. All code is TypeScript; do not add Python.
 
 ## Commands
 

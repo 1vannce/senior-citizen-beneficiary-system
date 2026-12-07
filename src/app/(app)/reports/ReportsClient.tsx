@@ -6,7 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/DataTable";
 import { Field } from "@/components/ui";
 import { BARANGAYS } from "@/lib/constants";
-import { toCsv } from "@/lib/reports";
+import { toXlsx } from "@/lib/reports";
 
 type Program = { id: string; name: string };
 type Row = Record<string, string>;
@@ -92,13 +92,14 @@ export default function ReportsClient({ programs }: { programs: Program[] }) {
   const columns: ColumnDef<Row>[] = cols.map(([key, header]) => ({ accessorKey: key, header }));
   const title = KINDS.find((k) => k.value === shownKind)?.label;
 
-  function exportCsv() {
+  async function exportExcel() {
     if (!rows) return;
     // Same rows, columns and headers as the table on screen
-    const blob = new Blob([toCsv(rows, cols)], { type: "text/csv;charset=utf-8" });
+    const data = await toXlsx(rows, cols, title ?? "Report");
+    const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `scbvs-${shownKind}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `scbvs-${shownKind}-${new Date().toISOString().slice(0, 10)}.xlsx`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -185,17 +186,9 @@ export default function ReportsClient({ programs }: { programs: Program[] }) {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="card-title">{title}</h2>
-              <div className="flex gap-2">
-                <button className="btn btn-secondary" onClick={() => window.print()}>
-                  Print
-                </button>
-                <button className="btn btn-secondary" onClick={() => window.print()}>
-                  Export PDF
-                </button>
-                <button className="btn btn-primary" onClick={exportCsv}>
-                  Export Excel
-                </button>
-              </div>
+              <button className="btn btn-primary" onClick={exportExcel}>
+                Export Excel
+              </button>
             </div>
 
             <div className="grid gap-2 sm:grid-cols-3">

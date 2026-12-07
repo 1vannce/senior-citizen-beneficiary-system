@@ -282,9 +282,6 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
 
       <section className="card space-y-5">
         <div className="flex items-center gap-6">
-          <span className="flex size-20 items-center justify-center rounded-full bg-primary-soft px-2 text-center text-xs leading-5 text-primary">
-            Photo placeholder No photo
-          </span>
           <div className="space-y-1">
             <p className="font-bold text-ink">{name}</p>
             <p className="text-sm text-muted">

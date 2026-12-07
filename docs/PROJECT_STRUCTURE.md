@@ -73,7 +73,7 @@ src/
 │   │   ├── eligibility/           # Check if a senior can claim a program today
 │   │   ├── assistance/new/        # Release assistance: verify, check eligibility, then record the claim
 │   │   ├── history/               # Search assistance history across all seniors
-│   │   ├── reports/               # Masterlist and claim reports, export to CSV
+│   │   ├── reports/               # Masterlist and claim reports, export to Excel
 │   │   └── admin/users/           # Manage staff accounts (Admin only)
 │   │
 │   └── api/                       # SERVER ENDPOINTS called by the pages
@@ -106,7 +106,7 @@ src/
 │   ├── beneficiaries.ts           # Search, face match against all records, name helpers
 │   ├── eligibility.ts             # Eligibility rules: program is active, record is not deactivated, waiting period has passed
 │   ├── claims.ts                  # Runs the eligibility check against the database before a claim is saved
-│   ├── reports.ts                 # Report date ranges and CSV export
+│   ├── reports.ts                 # Report date ranges and Excel export
 │   ├── validators.ts              # Zod rules for every form (registration, edits, users)
 │   ├── audit.ts                   # writeAudit(): records who did what, for the audit log
 │   ├── constants.ts               # Fixed values: roles, verification methods, statuses

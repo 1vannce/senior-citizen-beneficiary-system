@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import Papa from "papaparse";
+import { Workbook } from "exceljs";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 // Generate Reports (UC 8.0). Run "npm run db:seed:test" first. Made-up data only.
@@ -60,9 +59,15 @@ async function screenTable(page: Page) {
 async function exportedCsv(page: Page) {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export Excel" }).click();
-  const text = readFileSync((await (await download).path())!, "utf8");
-  expect(text.charCodeAt(0)).toBe(0xfeff); // byte order mark, so Excel reads ñ correctly
-  return Papa.parse<string[]>(text.slice(1), { skipEmptyLines: true }).data;
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.xlsx$/);
+  const wb = new Workbook();
+  await wb.xlsx.readFile((await file.path())!);
+  const ws = wb.worksheets[0];
+  const out: string[][] = [];
+  // Rows 1-3 are the title block; the header row is row 4
+  for (let r = 4; r <= ws.rowCount; r++) out.push(Array.from({ length: ws.columnCount }, (_, c) => ws.getCell(r, c + 1).text));
+  return out;
 }
 
 test("T27 a filter with no results shows the no matching record message", async ({ page }) => {
@@ -76,7 +81,7 @@ test("T27 a filter with no results shows the no matching record message", async 
   await expect(page.getByRole("button", { name: "Export Excel" })).toBeHidden();
 });
 
-test("T28 the exported CSV has the same rows and values as the masterlist on screen", async ({ page }) => {
+test("T28 the exported Excel file has the same rows and values as the masterlist on screen", async ({ page }) => {
   await loginOk(page, "admin", "Admin@123");
   const person = await register(page.request, "José Niño", "Peña");
   await generate(page, "Beneficiary masterlist by barangay");
@@ -88,7 +93,7 @@ test("T28 the exported CSV has the same rows and values as the masterlist on scr
   expect(csv.some((r) => r.includes("José Niño Peña"))).toBe(true);
 });
 
-test("T28 the exported CSV has the same rows and values as the claims report on screen", async ({ page }) => {
+test("T28 the exported Excel file has the same rows and values as the claims report on screen", async ({ page }) => {
   await loginOk(page, "admin", "Admin@123");
   const person = await register(page.request, "Claimcsv", "Testcase");
   await page.goto("/eligibility");
