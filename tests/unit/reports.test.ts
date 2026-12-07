@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import Papa from "papaparse";
-import { releasedBetween, toCsv } from "@/lib/reports";
+import { Workbook } from "exceljs";
+import { releasedBetween, toXlsx } from "@/lib/reports";
 
 describe("releasedBetween", () => {
   it("covers whole days in Manila time", () => {
@@ -19,29 +19,34 @@ describe("releasedBetween", () => {
   });
 });
 
-describe("toCsv", () => {
+describe("toXlsx", () => {
   const cols = [
     ["name", "Name"],
-    ["barangay", "Barangay"],
+    ["oscaIdNo", "OSCA ID"],
   ] as const;
+  async function sheet(rows: Record<string, string>[]) {
+    const wb = new Workbook();
+    await wb.xlsx.load(await toXlsx(rows, cols, "Test report"));
+    return wb.worksheets[0];
+  }
 
-  it("starts with a byte order mark so Excel reads ñ correctly", () => {
-    const csv = toCsv([{ name: "Peña, Niño", barangay: "Santo Niño" }], cols);
-    expect(csv.charCodeAt(0)).toBe(0xfeff);
-    expect(csv).toContain("Peña, Niño");
+  it("has the title, then the headers shown on screen, then one row per record", async () => {
+    const ws = await sheet([{ name: "Peña, Niño", oscaIdNo: "123456789012" }]);
+    expect(ws.getCell("A2").value).toBe("Test report");
+    expect([ws.getCell("A4").value, ws.getCell("B4").value]).toEqual(["Name", "OSCA ID"]);
+    expect(ws.getCell("A5").text).toBe("Peña, Niño");
   });
-  it("keeps names with commas and quotes in one cell, with the headers shown on screen", () => {
-    const rows = [{ name: 'Cruz, Jose "Pepe"', barangay: "Poblacion" }];
-    const parsed = Papa.parse<string[]>(toCsv(rows, cols).slice(1)).data;
-    expect(parsed).toEqual([
-      ["Name", "Barangay"],
-      ['Cruz, Jose "Pepe"', "Poblacion"],
-    ]);
+  it("keeps long ID numbers as text", async () => {
+    const ws = await sheet([{ name: "x", oscaIdNo: "01234567891" }]);
+    expect(ws.getCell("B5").text).toBe("01234567891");
   });
-  it("stops a value from running as an Excel formula", () => {
-    expect(toCsv([{ name: "=HYPERLINK(1)", barangay: "x" }], cols)).not.toMatch(/\n=HYPERLINK/);
+  it("stores a value starting with = as text, not a formula", async () => {
+    const ws = await sheet([{ name: "=HYPERLINK(1)", oscaIdNo: "x" }]);
+    expect(ws.getCell("A5").formula).toBeUndefined();
+    expect(ws.getCell("A5").text).toBe("=HYPERLINK(1)");
   });
-  it("writes only the header row when there are no rows", () => {
-    expect(toCsv([], cols).trimEnd()).toBe("﻿Name,Barangay");
+  it("writes only the header row when there are no rows", async () => {
+    const ws = await sheet([]);
+    expect(ws.rowCount).toBe(4);
   });
 });
