@@ -57,7 +57,7 @@ export async function toXlsx(
   });
 
   cols.forEach(([key, h], i) => {
-    const longest = Math.max(h.length, ...rows.map((r) => (r[key] ?? "").length));
+    const longest = rows.reduce((m, r) => Math.max(m, (r[key] ?? "").length), h.length);
     ws.getColumn(i + 1).width = Math.min(Math.max(longest + 3, 12), 45);
   });
   ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: last } };
