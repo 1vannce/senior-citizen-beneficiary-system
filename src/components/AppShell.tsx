@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,9 +13,11 @@ import {
   FolderOpen,
   LayoutDashboard,
   LogOut,
+  Menu,
   ShieldCheck,
   UserPlus,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
@@ -45,6 +48,8 @@ export default function AppShell({ role, fullName, today, children }: Props) {
   const nav = isAdmin ? ADMIN_NAV : STAFF_NAV;
   const pathname = usePathname();
   const router = useRouter();
+  // Below the lg breakpoint the sidebar becomes a top bar; its links stay folded behind a menu button.
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Staff reach a beneficiary's history from the history search, so keep that item active.
   const path = !isAdmin && pathname.endsWith("/history") ? "/history" : pathname;
@@ -56,84 +61,99 @@ export default function AppShell({ role, fullName, today, children }: Props) {
   return (
     <div className={`${isAdmin ? "theme-admin" : "theme-staff"} flex min-h-screen flex-col font-sans lg:flex-row`}>
       <aside
-        className={`flex shrink-0 flex-col gap-7 text-white lg:sticky lg:top-0 lg:h-screen ${
+        className={`flex shrink-0 flex-col gap-4 text-white lg:sticky lg:top-0 lg:h-screen lg:gap-7 ${
           isAdmin
-            ? "bg-gradient-to-b from-[#0a2457] to-[#12408f] px-5 py-7 lg:w-65"
-            : "bg-gradient-to-b from-[#0b1836] via-[#102958] via-70% to-[#153266] px-4 py-10 lg:w-72"
+            ? "bg-gradient-to-b from-[#0a2457] to-[#12408f] px-5 py-4 lg:w-65 lg:py-7"
+            : "bg-gradient-to-b from-[#0b1836] via-[#102958] via-70% to-[#153266] px-4 py-4 lg:w-72 lg:py-10"
         }`}
       >
-        {isAdmin ? (
-          <div className="flex items-center gap-3 py-1">
-            <span className="flex size-10 items-center justify-center rounded-[0.625rem] bg-[#f5b820]">
-              <LayoutDashboard className="size-5 text-[#0a2457]" aria-hidden />
-            </span>
-            <span>
-              <span className="block text-xl leading-[1.625rem] font-bold">SCBVS / OSCA</span>
-              <span className="block text-xs text-[#b7c9ea]">Beneficiary Verification</span>
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <Image src="/images/osca-seal.png" alt="OSCA seal" width={70} height={70} className="size-[4.375rem] rounded-full object-cover" />
-            <span>
-              <span className="block font-display text-[1.4375rem] font-extrabold tracking-[0.04em]">SCBVS</span>
-              <span className="block text-sm text-[#b9c8e8]">OSCA Service Portal</span>
-            </span>
-          </div>
-        )}
-
-        <nav aria-label="Main" className="flex flex-wrap gap-2 lg:flex-col lg:gap-0">
-          {!isAdmin && <p className="mb-3 hidden px-3.5 text-base font-extrabold tracking-[0.12em] text-[#92a7d1] uppercase lg:block">Workspace</p>}
-          {nav.map(({ href, label, icon: Icon }) => {
-            const current = active?.href === href;
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={current ? "page" : undefined}
-                className={
-                  isAdmin
-                    ? `flex h-14 items-center gap-3 rounded-[0.625rem] border px-3 text-sm font-medium lg:mb-2 ${
-                        current ? "border-[#3f63a8] bg-[#1d3f7d]" : "border-transparent hover:bg-white/8"
-                      }`
-                    : `flex h-[3.7rem] items-center gap-3 rounded-[0.875rem] px-3.5 text-xl font-semibold ${
-                        current ? "bg-white/12 text-white" : "text-[#cbd8f1] hover:bg-white/8"
-                      }`
-                }
-              >
-                <Icon className={isAdmin ? "size-[1.375rem]" : "size-[1.1875rem]"} aria-hidden />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="hidden flex-1 lg:block" />
-
-        {isAdmin ? (
-          <div className="border-t border-[#3f63a8] pt-5 text-center">
-            <p className="mb-3 text-left text-xs text-[#b7c9ea]">Signed in as System Administrator</p>
-            <SignOutButton className="flex h-11 w-full cursor-pointer items-center justify-center rounded-[0.625rem] text-sm font-medium hover:bg-white/8">
-              Log Out
-            </SignOutButton>
-          </div>
-        ) : (
-          <div className="border-t border-white/12 px-2 pt-5">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#d7e4ff] font-inter font-bold text-black">
-                {initials(fullName)}
+        <div className="flex items-center justify-between gap-3">
+          {isAdmin ? (
+            <div className="flex items-center gap-3 py-1">
+              <span className="flex size-10 items-center justify-center rounded-[0.625rem] bg-[#f5b820]">
+                <LayoutDashboard className="size-5 text-[#0a2457]" aria-hidden />
               </span>
               <span>
-                <span className="block text-[1.025rem] font-bold">{fullName}</span>
-                <span className="block text-base text-[#aebfdf]">OSCA Staff</span>
+                <span className="block text-xl leading-[1.625rem] font-bold">SCBVS / OSCA</span>
+                <span className="block text-xs text-[#b7c9ea]">Beneficiary Verification</span>
               </span>
             </div>
-            <SignOutButton className="mt-3 flex h-12 cursor-pointer items-center gap-2 rounded-[0.8125rem] px-3 text-[1.0625rem] font-bold text-[#dbe5f7] hover:bg-white/8">
-              <LogOut className="size-[1.0625rem]" aria-hidden />
-              Sign out
-            </SignOutButton>
-          </div>
-        )}
+          ) : (
+            <div className="flex items-center gap-3">
+              <Image src="/images/osca-seal.png" alt="OSCA seal" width={70} height={70} className="size-14 rounded-full object-cover lg:size-[4.375rem]" />
+              <span>
+                <span className="block font-display text-[1.4375rem] font-extrabold tracking-[0.04em]">SCBVS</span>
+                <span className="block text-sm text-[#b9c8e8]">OSCA Service Portal</span>
+              </span>
+            </div>
+          )}
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="app-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-[0.625rem] border border-white/20 px-3 text-sm font-semibold hover:bg-white/8 lg:hidden"
+          >
+            {menuOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
+
+        <div id="app-menu" className={`${menuOpen ? "flex" : "hidden"} flex-col gap-4 lg:flex lg:flex-1 lg:gap-7`}>
+          <nav aria-label="Main" className="flex flex-col gap-1 lg:gap-0">
+            {!isAdmin && <p className="mb-3 hidden px-3.5 text-base font-extrabold tracking-[0.12em] text-[#92a7d1] uppercase lg:block">Workspace</p>}
+            {nav.map(({ href, label, icon: Icon }) => {
+              const current = active?.href === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={current ? "page" : undefined}
+                  className={
+                    isAdmin
+                      ? `flex h-14 items-center gap-3 rounded-[0.625rem] border px-3 text-sm font-medium lg:mb-2 ${
+                          current ? "border-[#3f63a8] bg-[#1d3f7d]" : "border-transparent hover:bg-white/8"
+                        }`
+                      : `flex h-[3.7rem] items-center gap-3 rounded-[0.875rem] px-3.5 text-xl font-semibold ${
+                          current ? "bg-white/12 text-white" : "text-[#cbd8f1] hover:bg-white/8"
+                        }`
+                  }
+                >
+                  <Icon className={isAdmin ? "size-[1.375rem]" : "size-[1.1875rem]"} aria-hidden />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="hidden flex-1 lg:block" />
+
+          {isAdmin ? (
+            <div className="border-t border-[#3f63a8] pt-5 text-center">
+              <p className="mb-3 text-left text-xs text-[#b7c9ea]">Signed in as System Administrator</p>
+              <SignOutButton className="flex h-11 w-full cursor-pointer items-center justify-center rounded-[0.625rem] text-sm font-medium hover:bg-white/8">
+                Log Out
+              </SignOutButton>
+            </div>
+          ) : (
+            <div className="border-t border-white/12 px-2 pt-5">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#d7e4ff] font-inter font-bold text-black">
+                  {initials(fullName)}
+                </span>
+                <span>
+                  <span className="block text-[1.025rem] font-bold">{fullName}</span>
+                  <span className="block text-base text-[#aebfdf]">OSCA Staff</span>
+                </span>
+              </div>
+              <SignOutButton className="mt-3 flex h-12 cursor-pointer items-center gap-2 rounded-[0.8125rem] px-3 text-[1.0625rem] font-bold text-[#dbe5f7] hover:bg-white/8">
+                <LogOut className="size-[1.0625rem]" aria-hidden />
+                Sign out
+              </SignOutButton>
+            </div>
+          )}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
