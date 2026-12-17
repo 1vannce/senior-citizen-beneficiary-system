@@ -49,8 +49,12 @@ const columns: ColumnDef<Row>[] = [
             </>
           ) : (
             <>
-              <span className="link-disabled">Edit</span>
-              <span className="link-disabled">Deactivate</span>
+              <span className="link-disabled" role="link" aria-disabled="true">
+                Edit
+              </span>
+              <span className="link-disabled" role="link" aria-disabled="true">
+                Deactivate
+              </span>
             </>
           )}
         </div>
