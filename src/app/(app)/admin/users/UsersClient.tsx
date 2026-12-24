@@ -129,7 +129,7 @@ export default function UsersClient({ rows, log, meId }: { rows: Row[]; log: Log
   if (view === "log") {
     return (
       <>
-        <PageHeader eyebrow="8.0 Manage User Accounts / Account change log" title="Account change log" subtitle="Every account change is recorded. Past entries are retained." />
+        <PageHeader eyebrow="9.0 Manage User Accounts / Account change log" title="Account change log" subtitle="Every account change is recorded. Past entries are retained." />
         <div className="card space-y-4">
           <div className="table-wrap">
             <table className="data-table">
@@ -223,7 +223,7 @@ function CreateUser({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   const cls = (e: unknown) => `input ${e ? "input-error" : ""}`;
   return (
     <>
-      <PageHeader eyebrow="8.0 Manage User Accounts / Create account" title="Create account" subtitle="Enter the account information, then save." />
+      <PageHeader eyebrow="9.0 Manage User Accounts / Create account" title="Create account" subtitle="Enter the account information, then save." />
       <form onSubmit={handleSubmit(submit)} noValidate className="card space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="card-title">Account information</h2>
@@ -284,7 +284,7 @@ function EditUser({
   const [password, setPassword] = useState("");
   return (
     <>
-      <PageHeader eyebrow="8.0 Manage User Accounts / Edit account" title={`Edit ${u.username}`} subtitle="Update the account information, then save." />
+      <PageHeader eyebrow="9.0 Manage User Accounts / Edit account" title={`Edit ${u.username}`} subtitle="Update the account information, then save." />
       {banner}
       <div className="card space-y-5">
         <h2 className="card-title">Account information</h2>

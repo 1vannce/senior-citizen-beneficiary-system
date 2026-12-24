@@ -137,7 +137,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
     return (
       <>
         <PageHeader
-          eyebrow="9.0 Manage Senior Citizen Records / Edit form"
+          eyebrow="7.0 Manage Senior Citizen Records / Edit form"
           title="Edit senior citizen record"
           subtitle={`${name} · ${referenceNo}. Changes are pending until you save.`}
         />
@@ -259,7 +259,7 @@ export default function RecordEditor({ id, status, name, referenceNo, consentDat
 
   return (
     <>
-      <PageHeader eyebrow="9.0 Manage Senior Citizen Records / Record details" title={name} subtitle="Review the beneficiary profile, consent and retained record history." />
+      <PageHeader eyebrow="7.0 Manage Senior Citizen Records / Record details" title={name} subtitle="Review the beneficiary profile, consent and retained record history." />
       {banner}
       <div className="mb-6 flex flex-wrap justify-between gap-3">
         <Link href="/beneficiaries" className="btn btn-secondary">

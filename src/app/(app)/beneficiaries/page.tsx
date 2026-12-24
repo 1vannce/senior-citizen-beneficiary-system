@@ -19,7 +19,7 @@ export default async function RecordsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="9.0 Manage Senior Citizen Records"
+        eyebrow="7.0 Manage Senior Citizen Records"
         title="Manage Senior Citizen Records"
         subtitle="Search, review and update beneficiary records. Past claims are always retained."
       />
